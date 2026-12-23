@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/presentation/favorites/favorite_product_tile.dart';
 import 'package:tuku_shop/src/features/product/presentation/product_list/product_list_controller.dart';
@@ -37,9 +37,18 @@ class ProductGridSection extends StatelessWidget {
         final content = _content(context, state, controller);
         if (!sliver) return content;
         return state.status == ProductListStatus.loaded && state.items.isEmpty
-            ? SliverFillCenter(child: content)
+            ? SDEmptyFill(empty: _empty(context))
             : SliverToBoxAdapter(child: content);
       },
+    );
+  }
+
+  SDEmptyState _empty(BuildContext context) {
+    return SDEmptyState(
+      kind: SDEmptyKind.page,
+      icon: Icons.checkroom_outlined,
+      title: emptyTitle ?? context.loc.products_empty_title,
+      body: emptyMessage ?? context.loc.products_empty_message,
     );
   }
 
@@ -54,28 +63,27 @@ class ProductGridSection extends StatelessWidget {
         return ProductGrid(
           itemCount: 0,
           trailingSkeletons: skeletonCount,
-          itemBuilder: (_, _) => const SizedBox.shrink(),
+          itemBuilder: (_, _) {
+            return const SizedBox.shrink();
+          },
         );
       case ProductListStatus.error:
         return SectionError(onRetry: controller.refresh);
       case ProductListStatus.loaded:
         if (state.items.isEmpty) {
-          return EmptyState(
-            icon: Icons.checkroom_outlined,
-            title: emptyTitle ?? context.loc.products_empty_title,
-            message: emptyMessage ?? context.loc.products_empty_message,
-          );
+          return _empty(context);
         }
         return Column(
           children: [
             ProductGrid(
               itemCount: state.items.length,
               trailingSkeletons: state.isLoadingMore ? 2 : 0,
-              itemBuilder: (context, index) =>
-                  FavoriteProductTile(product: state.items[index]),
+              itemBuilder: (context, index) {
+                return FavoriteProductTile(product: state.items[index]);
+              },
             ),
             if (state.loadMoreFailed) ...[
-              SdVerticalSpacingV5(value: SdSpacingV5.s12),
+              SizedBox(height: SDSpacingConstant.h12),
               SectionError(onRetry: controller.loadMore),
             ],
           ],
