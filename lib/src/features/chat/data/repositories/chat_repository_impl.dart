@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/chat/data/data_sources/chat_local_data_source.dart';
 import 'package:tuku_shop/src/features/chat/data/mapper/chat_mappers.dart';
@@ -91,7 +91,7 @@ class ChatRepositoryImpl implements ChatRepository {
       ));
       await _pushConversations();
     } catch (e) {
-      SdLogV5.e('Chat', 'reply to $conversationId failed: $e');
+      SDLogger.error('Chat', 'reply to $conversationId failed: $e');
     }
   }
 

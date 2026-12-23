@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// The app icon's bag in white. During [intro] it pops in, its handle
@@ -75,7 +75,7 @@ class _BagPainter extends CustomPainter {
       _body.shift(const Offset(0, 40)),
       Paint()
         ..color = AppColors.ink.withValues(alpha: 0.22 * fade)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 48),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 48),
     );
     _paintHandle(canvas, handle, fade);
     canvas.drawRRect(
