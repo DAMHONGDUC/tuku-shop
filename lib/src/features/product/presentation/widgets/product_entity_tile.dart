@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
@@ -23,9 +23,9 @@ class ProductEntityTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final (badge, badgeColor) = product.isOnSale
-        ? (context.loc.badge_discount(product.discountPercent), colors.sale)
+        ? (context.loc.badge_discount(product.discountPercent), colors.danger)
         : product.tags.contains(ProductTag.newArrival)
         ? (context.loc.badge_new, colors.primary)
         : (null, null);

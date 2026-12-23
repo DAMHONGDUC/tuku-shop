@@ -1,13 +1,13 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class ProfileRoutes {
-  static const SdRouterV5 profile = SdRouterV5(
+  static const AppRoute profile = AppRoute(
     name: 'profile',
     path: '/profile',
     fullPath: '/profile',
   );
 
-  static const SdRouterV5 editProfile = SdRouterV5(
+  static const AppRoute editProfile = AppRoute(
     name: 'edit-profile',
     path: 'edit',
     fullPath: '/profile/edit',
