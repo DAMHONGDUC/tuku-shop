@@ -1,7 +1,7 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class LoginRoutes {
-  static const SdRouterV5 login = SdRouterV5(
+  static const AppRoute login = AppRoute(
     name: 'login',
     path: '/login',
     fullPath: '/login',

@@ -5,10 +5,11 @@ import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/splash/components/splash_backdrop.dart';
 import 'package:tuku_shop/src/features/splash/components/splash_logo.dart';
 import 'package:tuku_shop/src/features/splash/splash_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 
 /// The one-off entrance: bag, handle, letter, name, tagline, loader. It
 /// ends before [SplashController]'s 1 s minimum, so it always plays out.
@@ -81,9 +82,8 @@ class _SplashViewState extends State<_SplashView>
           GoRouter.of(context).go(LoginRoutes.login.fullPath);
         }
       },
-      child: SdAdaptiveStatusBarV5(
-        // The brand purple in both themes, as the native launch screen.
-        backgroundColor: AppColors.brand,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
         child: Scaffold(
           backgroundColor: AppColors.brand,
           body: SplashBackdrop(
@@ -94,16 +94,16 @@ class _SplashViewState extends State<_SplashView>
                   const Spacer(flex: 5),
                   SplashLogo(intro: _intro),
                   _Wordmark(text: loc.app_name, intro: _intro),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                  SizedBox(height: SDSpacingConstant.h8),
                   _Reveal(
                     intro: _intro,
                     interval: const Interval(0.55, 0.9),
                     child: Text(
                       loc.splash_description,
                       textAlign: TextAlign.center,
-                      style: SdTextStyleV5.body16().wColor(
-                        AppColors.white.withValues(alpha: 0.8),
-                      ),
+                      style: SDTextStyle.body(
+                        context.palette,
+                      ).copyWith(color: AppColors.white.withValues(alpha: 0.8)),
                     ),
                   ),
                   const Spacer(flex: 4),
@@ -112,7 +112,7 @@ class _SplashViewState extends State<_SplashView>
                     interval: const Interval(0.7, 1),
                     child: _LoadingDots(loop: _loop),
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s32),
+                  SizedBox(height: SDSpacingConstant.h32),
                 ],
               ),
             ),
@@ -138,10 +138,8 @@ class _Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = SdTextStyleV5.heading40()
-        .wColor(AppColors.white)
-        .wBold()
-        .wDisplay();
+    final style = SDTextStyle.display(context.palette)
+        .copyWith(color: AppColors.white);
     final letters = text.characters.toList();
     final step = letters.length > 1
         ? (1 - _letterSpan) / (letters.length - 1)
@@ -167,7 +165,7 @@ class _Wordmark extends StatelessWidget {
                     return Opacity(
                       opacity: p.clamp(0.0, 1.0),
                       child: Transform.translate(
-                        offset: Offset(0, SdSpacingV5.s24 * (1 - p)),
+                        offset: Offset(0, SDSpacingConstant.h24 * (1 - p)),
                         child: Text(letters[i], style: style),
                       ),
                     );
@@ -205,7 +203,7 @@ class _Reveal extends StatelessWidget {
         return Opacity(
           opacity: p,
           child: Transform.translate(
-            offset: Offset(0, SdSpacingV5.s12 * (1 - p)),
+            offset: Offset(0, SDSpacingConstant.h12 * (1 - p)),
             child: child,
           ),
         );
@@ -225,34 +223,36 @@ class _LoadingDots extends StatelessWidget {
     return ExcludeSemantics(
       child: AnimatedBuilder(
         animation: loop,
-        builder: (context, _) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < 3; i++) ...[
-              if (i > 0) SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-              Builder(
-                builder: (context) {
-                  // Two waves per loop, each dot a little behind the last.
-                  final wave =
-                      (sin((loop.value * 2 - i * 0.15) * 2 * pi) + 1) / 2;
-                  return Transform.scale(
-                    scale: 0.75 + 0.35 * wave,
-                    child: Container(
-                      width: SdSpacingV5.s8,
-                      height: SdSpacingV5.s8,
-                      decoration: BoxDecoration(
-                        color: AppColors.white.withValues(
-                          alpha: 0.35 + 0.65 * wave,
+        builder: (context, _) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) SizedBox(width: SDSpacingConstant.w8),
+                Builder(
+                  builder: (context) {
+                    // Two waves per loop, each dot a little behind the last.
+                    final wave =
+                        (sin((loop.value * 2 - i * 0.15) * 2 * pi) + 1) / 2;
+                    return Transform.scale(
+                      scale: 0.75 + 0.35 * wave,
+                      child: Container(
+                        width: SDSpacingConstant.w8,
+                        height: SDSpacingConstant.h8,
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withValues(
+                            alpha: 0.35 + 0.65 * wave,
+                          ),
+                          shape: BoxShape.circle,
                         ),
-                        shape: BoxShape.circle,
                       ),
-                    ),
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
+              ],
             ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }

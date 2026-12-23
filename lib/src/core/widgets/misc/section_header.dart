@@ -1,86 +1,43 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
-import 'package:tuku_shop/src/core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
-/// A serif section title with an optional "See all" link, and an optional
-/// [trailing] (a countdown) right after the title.
+/// A section's title with a "See all" link at its far end when [onAction] is set.
 class SectionHeader extends StatelessWidget {
-  final String title;
-  final String? actionText;
-  final VoidCallback? onActionTap;
-  final bool hasBottomSpacing;
-  final Widget? trailing;
-
   const SectionHeader({
     super.key,
     required this.title,
-    this.actionText,
-    this.onActionTap,
-    this.hasBottomSpacing = true,
-    this.trailing,
+    this.actionLabel,
+    this.onAction,
   });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    final showAction = onActionTap != null && (actionText ?? '').isNotEmpty;
+    final String? label = actionLabel;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: hasBottomSpacing ? SdSpacingV5.s12 : 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: SdTextStyleV5.heading20()
-                        .wColor(colors.textDefault)
-                        .wDisplay(),
-                  ),
-                ),
-                if (trailing != null) ...[
-                  SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-                  trailing!,
-                ],
-              ],
-            ),
-          ),
-          if (showAction)
-            Semantics(
-              button: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onActionTap,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: UIConstants.minTapTarget,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        actionText!,
-                        style: SdTextStyleV5.body12()
-                            .wSemiBold()
-                            .wColor(colors.textSubTitle)
-                            .wEyebrow(),
-                      ),
-                      SdIconV5(
-                        iconData: Icons.chevron_right_rounded,
-                        iconSize: SdSpacingV5.s16,
-                        color: colors.textSubTitle,
-                      ),
-                    ],
-                  ),
+    return SDSectionHeader(
+      title,
+      action: label == null || onAction == null
+          ? null
+          : InkWell(
+              onTap: onAction,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: SDDimension.touchTarget),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      label,
+                      style: SDTextStyle.captionStrong(context.sdTheme),
+                    ),
+                    const SDIcon(SDGlyph.chevron, size: SDIconSize.small),
+                  ],
                 ),
               ),
             ),
-        ],
-      ),
     );
   }
 }

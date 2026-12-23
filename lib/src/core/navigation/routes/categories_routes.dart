@@ -1,7 +1,7 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class CategoriesRoutes {
-  static const SdRouterV5 categories = SdRouterV5(
+  static const AppRoute categories = AppRoute(
     name: 'categories',
     path: '/categories',
     fullPath: '/categories',

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
 import 'package:tuku_shop/src/features/product/presentation/widgets/review_comment_item.dart';
@@ -18,41 +18,38 @@ class ReviewsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          context.loc.pdp_reviews,
-          style: SdTextStyleV5.heading16().wColor(colors.textDefault),
-        ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
+        Text(context.loc.pdp_reviews, style: SDTextStyle.bodyStrong(colors)),
+        SizedBox(height: SDSpacingConstant.h12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
               product.averageRating.toStringAsFixed(1),
-              style: SdTextStyleV5.heading24().wColor(colors.textDefault),
+              style: SDTextStyle.title(colors),
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+            SizedBox(width: SDSpacingConstant.w8),
             Padding(
-              padding: EdgeInsets.only(bottom: SdSpacingV5.s4),
+              padding: EdgeInsets.only(bottom: SDSpacingConstant.h4),
               child: ReviewStars(rating: product.averageRating),
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+            SizedBox(width: SDSpacingConstant.w8),
             Padding(
-              padding: EdgeInsets.only(bottom: SdSpacingV5.s4),
+              padding: EdgeInsets.only(bottom: SDSpacingConstant.h4),
               child: Text(
                 context.loc.pdp_reviews_count(product.ratingCount),
-                style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
+                style: SDTextStyle.caption(colors),
               ),
             ),
           ],
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
+        SizedBox(height: SDSpacingConstant.h12),
         ReviewFilterChips(product: product),
-        SdVerticalSpacingV5(value: SdSpacingV5.s16),
+        SizedBox(height: SDSpacingConstant.h16),
         BlocBuilder<ProductReviewsController, ProductReviewsState>(
           builder: (context, state) {
             final controller = context.read<ProductReviewsController>();
@@ -67,10 +64,11 @@ class ReviewsSection extends StatelessWidget {
                 return SectionError(onRetry: () => controller.load(product.id));
               case ProductReviewsStatus.loaded when state.items.isEmpty:
                 return Padding(
-                  padding: EdgeInsets.symmetric(vertical: SdSpacingV5.s8),
+                  padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h8),
                   child: Text(
                     context.loc.review_no_match,
-                    style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
+                    style: SDTextStyle.body(colors)
+                        .copyWith(color: colors.muted),
                   ),
                 );
               case ProductReviewsStatus.loaded:
@@ -83,15 +81,15 @@ class ReviewsSection extends StatelessWidget {
                         isLast: i == state.items.length - 1,
                       ),
                     if (state.hasMore) ...[
-                      SdVerticalSpacingV5(value: SdSpacingV5.s12),
-                      AppButton(
+                      SizedBox(height: SDSpacingConstant.h12),
+                      SDButton(
                         label: context.loc.pdp_view_all_reviews(
                           state.totalRecord,
                         ),
-                        style: AppButtonStyle.soft,
-                        onTap: () => context.push(
+                        onPressed: () => context.push(
                           ProductRoutes.productReviewsLocation(product.id),
                         ),
+                        variant: SDButtonVariant.secondary,
                       ),
                     ],
                   ],
@@ -121,8 +119,8 @@ class ReviewStars extends StatelessWidget {
                 : rating > i - 1
                 ? Icons.star_half_rounded
                 : Icons.star_outline_rounded,
-            size: SdSpacingV5.s16,
-            color: context.colorTheme.warning,
+            size: SDSpacingConstant.r16,
+            color: context.palette.warning,
           ),
       ],
     );

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// A price with tabular figures and, when on sale, the struck-through
@@ -18,11 +18,11 @@ class PriceText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final onSale = originalPrice != null && originalPrice! > price;
-    final base = (style ?? SdTextStyleV5.body14().wSemiBold()).copyWith(
+    final base = (style ?? SDTextStyle.bodyStrong(colors)).copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
-      color: onSale ? colors.sale : colors.textDefault,
+      color: onSale ? colors.danger : colors.ink,
     );
 
     return Text.rich(
@@ -33,10 +33,9 @@ class PriceText extends StatelessWidget {
             const TextSpan(text: '  '),
             TextSpan(
               text: AppFormat.price(originalPrice!),
-              style: SdTextStyleV5.body12().copyWith(
-                color: colors.textSubTitle,
+              style: SDTextStyle.caption(colors).copyWith(
                 decoration: TextDecoration.lineThrough,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                fontFeatures: SDTextStyle.tabular,
               ),
             ),
           ],

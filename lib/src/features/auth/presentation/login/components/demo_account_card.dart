@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/auth/domain/domain.dart';
 
@@ -10,42 +10,42 @@ class DemoAccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
-    return SdInkWellV5(
+    return SDCard(
       onTap: onUse,
-      containerBg: colors.primary.withValues(alpha: 0.08),
-      borderRadius: SdSpacingV5.s12,
-      contentPadding: EdgeInsets.all(SdSpacingV5.s12),
+      color: colors.accentSoft,
+      padding: EdgeInsets.all(SDSpacingConstant.r16),
       child: Row(
         children: [
-          SdIconV5(iconData: Icons.info_outline, color: colors.primary),
-          SdHorizontalSpacingV5(),
+          SDIcon(
+            Icons.info_outline,
+            size: SDIconSize.large,
+            color: colors.primary,
+          ),
+          const SDHorizontalSpacing(),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   context.loc.login_demo_title,
-                  style: SdTextStyleV5.body12().wSemiBold().copyWith(
-                    color: colors.primary,
-                  ),
+                  style: SDTextStyle.captionStrong(colors)
+                      .copyWith(color: colors.primary),
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s2),
+                SizedBox(height: SDSpacingConstant.h2),
                 Text(
                   '${DemoAccount.email}  ·  ${DemoAccount.password}',
-                  style: SdTextStyleV5.body12().copyWith(
-                    color: colors.textDefault,
-                  ),
+                  style: SDTextStyle.caption(colors)
+                      .copyWith(color: colors.ink),
                 ),
               ],
             ),
           ),
           Text(
             context.loc.login_demo_fill,
-            style: SdTextStyleV5.body12().wSemiBold().copyWith(
-              color: colors.primary,
-            ),
+            style: SDTextStyle.captionStrong(colors)
+                .copyWith(color: colors.primary),
           ),
         ],
       ),

@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/order/presentation/order_detail/order_detail_screen.dart';
 
@@ -9,7 +8,7 @@ import '../my_orders_screen.dart';
 /// Child routes of the Profile tab, shown above the tabs.
 class MyOrderStack {
   static final List<GoRoute> routes = [
-    SdGoRouteV5(
+    AppGoRoute(
       path: MyOrderRoutes.myOrder.path,
       name: MyOrderRoutes.myOrder.name,
       // Above the tabs: detail screens never show the bottom bar.
@@ -21,7 +20,7 @@ class MyOrderStack {
         );
       },
       routes: <RouteBase>[
-        SdGoRouteV5(
+        AppGoRoute(
           path: MyOrderRoutes.myOrderDetail.path,
           name: MyOrderRoutes.myOrderDetail.name,
           parentNavigatorKey: kRootNavigatorKey,
@@ -37,7 +36,7 @@ class MyOrderStack {
 
   /// Routes above the tabs.
   static final List<GoRoute> rootRoutes = [
-    SdGoRouteV5(
+    AppGoRoute(
       path: MyOrderRoutes.orderDetail.path,
       name: MyOrderRoutes.orderDetail.name,
       parentNavigatorKey: kRootNavigatorKey,

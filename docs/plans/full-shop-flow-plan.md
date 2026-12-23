@@ -277,7 +277,7 @@ Clean look in the app icon's purple (white page, ink text, brand purple) on a Sh
 
 ## Phases
 
-Each phase is one PR, ends with `fvm dart run melos run analyze` clean and its tests passing.
+Each phase is one PR, ends with `make analyze` clean and its tests passing.
 
 | Phase | Scope | Main files | Tests |
 |---|---|---|---|

@@ -19,9 +19,14 @@ jobs:
         with:
           submodules: recursive
 
+      # `.fvmrc` is the one place the version is written.
+      - name: Read the pinned Flutter version
+        id: sdk
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.44.5"
+          flutter-version: ${{ steps.sdk.outputs.version }}
           channel: "stable"
 
       - uses: ruby/setup-ruby@v1
@@ -50,9 +55,9 @@ jobs:
           ENV_JSON_B64: ${{ secrets.ENV_DART_DEFINE_JSON_BASE64 }}
         run: |
           if [ -n "$ENV_JSON_B64" ]; then
-            mkdir -p env
-            echo "$ENV_JSON_B64" | base64 --decode > env/dev.json
-            echo "DART_DEFINE_FILE=env/dev.json" >> "$GITHUB_ENV"
+            mkdir -p env_assets/dev
+            echo "$ENV_JSON_B64" | base64 --decode > env_assets/dev/env.json
+            echo "DART_DEFINE_FILE=env_assets/dev/env.json" >> "$GITHUB_ENV"
           fi
 
       - name: Restore Firebase service account
@@ -78,9 +83,14 @@ jobs:
         with:
           submodules: recursive
 
+      # `.fvmrc` is the one place the version is written.
+      - name: Read the pinned Flutter version
+        id: sdk
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.44.5"
+          flutter-version: ${{ steps.sdk.outputs.version }}
           channel: "stable"
 
       - uses: ruby/setup-ruby@v1
@@ -97,9 +107,9 @@ jobs:
           ENV_JSON_B64: ${{ secrets.ENV_DART_DEFINE_JSON_BASE64 }}
         run: |
           if [ -n "$ENV_JSON_B64" ]; then
-            mkdir -p env
-            echo "$ENV_JSON_B64" | base64 --decode > env/dev.json
-            echo "DART_DEFINE_FILE=env/dev.json" >> "$GITHUB_ENV"
+            mkdir -p env_assets/dev
+            echo "$ENV_JSON_B64" | base64 --decode > env_assets/dev/env.json
+            echo "DART_DEFINE_FILE=env_assets/dev/env.json" >> "$GITHUB_ENV"
           fi
 
       - name: Restore Firebase service account

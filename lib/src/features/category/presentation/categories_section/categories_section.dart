@@ -1,9 +1,9 @@
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/category/presentation/widgets/category_card.dart';
 import 'package:tuku_shop/src/features/category/presentation/widgets/category_card_skeleton.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 
 import 'categories_section_controller.dart';
 
@@ -69,7 +69,7 @@ class _CategoriesSectionState extends State<CategoriesSection> {
                 height: UIConstants.categoriesListHeight,
                 child: ListView.separated(
                   separatorBuilder: (context, index) {
-                    return SdHorizontalSpacingV5(value: SdSpacingV5.s8);
+                    return SizedBox(width: SDSpacingConstant.w8);
                   },
                   shrinkWrap: true,
                   physics: const ClampingScrollPhysics(),
@@ -82,7 +82,7 @@ class _CategoriesSectionState extends State<CategoriesSection> {
                   },
                 ),
               ),
-              SdVerticalSpacingV5(value: SdSpacingV5.s8),
+              SizedBox(height: SDSpacingConstant.h8),
               _ScrollIndicator(scrollProgress: _scrollProgress),
             ],
           );
@@ -105,9 +105,9 @@ class _ScrollIndicator extends StatelessWidget {
 
     return Container(
       width: indicatorWidth,
-      height: SdSpacingV5.s4,
+      height: SDSpacingConstant.h4,
       decoration: BoxDecoration(
-        color: context.colorTheme.indicatorBg,
+        color: context.palette.track,
         borderRadius: BorderRadius.circular(2),
       ),
       child: Stack(
@@ -117,10 +117,10 @@ class _ScrollIndicator extends StatelessWidget {
             left: scrollProgress * (indicatorWidth - thumbWidth),
             child: Container(
               width: thumbWidth,
-              height: SdSpacingV5.s4,
+              height: SDSpacingConstant.h4,
               decoration: BoxDecoration(
-                color: context.colorTheme.indicatorActive,
-                borderRadius: BorderRadius.circular(SdSpacingV5.s2),
+                color: context.palette.primary,
+                borderRadius: BorderRadius.circular(SDSpacingConstant.r3),
               ),
             ),
           ),
@@ -142,7 +142,7 @@ class _ListCategorySkeleton extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             separatorBuilder: (context, index) {
-              return SdHorizontalSpacingV5(value: SdSpacingV5.s8);
+              return SizedBox(width: SDSpacingConstant.w8);
             },
             shrinkWrap: true,
             physics: const ClampingScrollPhysics(),
@@ -152,12 +152,12 @@ class _ListCategorySkeleton extends StatelessWidget {
             },
           ),
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s8),
+        SizedBox(height: SDSpacingConstant.h8),
         Container(
           width: 60,
           height: 4,
           decoration: BoxDecoration(
-            color: context.colorTheme.indicatorBg,
+            color: context.palette.track,
             borderRadius: BorderRadius.circular(2),
           ),
         ),

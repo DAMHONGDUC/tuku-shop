@@ -8,6 +8,11 @@ abstract class SettingsRepository {
   Future<Either<Failure, String?>> getLanguageCode();
 
   Future<Either<Failure, Unit>> setLanguageCode(String? code);
+
+  /// `light`, `dark`, or null to follow the device.
+  Future<Either<Failure, String?>> getThemeName();
+
+  Future<Either<Failure, Unit>> setThemeName(String? name);
 }
 
 class GetLanguageUsecase implements UseCase<String?, NoParams> {
@@ -33,5 +38,35 @@ class SetLanguageUsecase implements UseCase<Unit, String?> {
       return Future.value(const Left(ValidationFailure('language')));
     }
     return repository.setLanguageCode(params);
+  }
+}
+
+class GetThemeUsecase implements UseCase<String?, NoParams> {
+  GetThemeUsecase(this.repository);
+
+  final SettingsRepository repository;
+
+  @override
+  Future<Either<Failure, String?>> call(NoParams params) {
+    return repository.getThemeName();
+  }
+}
+
+class SetThemeUsecase implements UseCase<Unit, String?> {
+  SetThemeUsecase(this.repository);
+
+  static const Set<String> supported = <String>{'light', 'dark'};
+
+  final SettingsRepository repository;
+
+  @override
+  Future<Either<Failure, Unit>> call(String? params) {
+    if (params != null && !supported.contains(params)) {
+      return Future<Either<Failure, Unit>>.value(
+        const Left<Failure, Unit>(ValidationFailure('theme')),
+      );
+    }
+
+    return repository.setThemeName(params);
   }
 }

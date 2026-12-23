@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/notification/domain/domain.dart';
 
@@ -13,98 +13,84 @@ class NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final isUnread = !notification.isRead;
     final tint = _tint(context, notification.type);
 
-    return Material(
-      color: isUnread ? colors.primarySoft : colors.cardDefault,
-      borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-        child: Padding(
-          padding: EdgeInsets.all(SdSpacingV5.s16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: SdSpacingV5.s44,
-                height: SdSpacingV5.s44,
-                decoration: BoxDecoration(
-                  color: tint.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: SdIconV5(
-                    iconData: notification.type.iconData,
-                    iconSize: SdSpacingV5.s20,
-                    color: tint,
-                  ),
-                ),
-              ),
-              SdHorizontalSpacingV5(value: SdSpacingV5.s12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return SDCard(
+      color: isUnread ? colors.accentSoft : null,
+      onTap: onTap,
+      padding: EdgeInsets.all(SDSpacingConstant.r16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: SDSpacingConstant.w44,
+            height: SDSpacingConstant.h44,
+            decoration: BoxDecoration(
+              color: tint.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: SDIcon(notification.type.iconData, color: tint),
+            ),
+          ),
+          SizedBox(width: SDSpacingConstant.w12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            notification.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: SdTextStyleV5.body14().wSemiBold().wColor(
-                              colors.textDefault,
-                            ),
-                          ),
-                        ),
-                        SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-                        Text(
-                          _age(context, notification.timestamp),
-                          style: SdTextStyleV5.body12().wColor(
-                            colors.textSubTitle,
-                          ),
-                        ),
-                      ],
+                    Expanded(
+                      child: Text(
+                        notification.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: SDTextStyle.bodyStrong(colors),
+                      ),
                     ),
-                    SdVerticalSpacingV5(value: SdSpacingV5.s4),
+                    SizedBox(width: SDSpacingConstant.w8),
                     Text(
-                      notification.body,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
+                      _age(context, notification.timestamp),
+                      style: SDTextStyle.caption(colors),
                     ),
                   ],
                 ),
-              ),
-              if (isUnread) ...[
-                SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-                Padding(
-                  padding: EdgeInsets.only(top: SdSpacingV5.s4),
-                  child: Container(
-                    width: SdSpacingV5.s8,
-                    height: SdSpacingV5.s8,
-                    decoration: BoxDecoration(
-                      color: colors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
+                SizedBox(height: SDSpacingConstant.h4),
+                Text(
+                  notification.body,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: SDTextStyle.caption(colors),
                 ),
               ],
-            ],
+            ),
           ),
-        ),
+          if (isUnread) ...[
+            SizedBox(width: SDSpacingConstant.w8),
+            Padding(
+              padding: EdgeInsets.only(top: SDSpacingConstant.h4),
+              child: Container(
+                width: SDSpacingConstant.w8,
+                height: SDSpacingConstant.h8,
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 
   static Color _tint(BuildContext context, NotificationType type) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     return switch (type) {
       NotificationType.orderUpdate => colors.primary,
-      NotificationType.promotion => colors.sale,
+      NotificationType.promotion => colors.danger,
       NotificationType.newProduct => colors.warning,
       NotificationType.account || NotificationType.general => colors.success,
     };

@@ -1,7 +1,7 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class TutorialRoutes {
-  static const SdRouterV5 tutorial = SdRouterV5(
+  static const AppRoute tutorial = AppRoute(
     name: 'tutorial',
     path: '/tutorial',
     fullPath: '/tutorial',

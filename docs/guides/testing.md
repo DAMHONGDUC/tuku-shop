@@ -10,5 +10,5 @@ Tests mirror [lib/src/features/](../../lib/src/features/) under [test/features/]
 | Shared fakes | [test/helpers/](../../test/helpers/) |
 
 ```bash
-fvm dart run melos run test
+make test
 ```

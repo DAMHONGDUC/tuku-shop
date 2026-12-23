@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// Placeholder for [CategoryCard]: the round photo and a short name line.
@@ -13,13 +13,13 @@ class CategoryCardSkeleton extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SkeletonBox(
+          SDSkeleton(
             width: UIConstants.categoriesImageWidth,
             height: UIConstants.categoriesImageHeight,
             radius: UIConstants.categoriesImageWidth / 2,
           ),
-          SdVerticalSpacingV5(value: SdSpacingV5.s8),
-          const SkeletonBox(width: 48, height: SdSpacingV5.s10),
+          SizedBox(height: SDSpacingConstant.h8),
+          SDSkeleton(width: 48, height: SDSpacingConstant.h10),
         ],
       ),
     );

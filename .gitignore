@@ -69,7 +69,7 @@ Release/
 ios/ExportOptions.plist
 *.p12
 *.mobileprovision
-# Melos
+# Local dependency overrides
 pubspec_overrides.yaml
 
 # AI tool files stay local

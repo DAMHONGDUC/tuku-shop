@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// User-facing words and color for an order status.
@@ -25,15 +25,15 @@ extension OrderStatusL10n on OrderStatus {
   };
 
   Color tone(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     return switch (this) {
       OrderStatus.waitingForConfirmation => colors.warning,
       OrderStatus.waitingForPickup => colors.primary,
       OrderStatus.waitingForDelivery => colors.primary,
       OrderStatus.delivered => colors.success,
-      OrderStatus.cancelled => colors.sale,
-      OrderStatus.rolledBack => colors.textSubTitle,
-      OrderStatus.none => colors.textSubTitle,
+      OrderStatus.cancelled => colors.danger,
+      OrderStatus.rolledBack => colors.muted,
+      OrderStatus.none => colors.muted,
     };
   }
 }

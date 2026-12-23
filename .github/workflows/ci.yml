@@ -1,32 +1,20 @@
 name: CI
 
+# The steps live in script-tools, shared by every app.
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+
+# A second push to the same branch cancels the first.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  analyze-and-test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.44.5"
-          channel: "stable"
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Bootstrap workspace (melos)
-        run: dart run melos bootstrap
-
-      - name: Analyze
-        run: dart run melos run analyze
-
-      - name: Run tests
-        run: dart run melos run test
+  app:
+    name: App
+    uses: DAMHONGDUC/script-tools/.github/workflows/flutter-ci.yml@main

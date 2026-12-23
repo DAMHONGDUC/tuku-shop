@@ -5,28 +5,35 @@ publish_to: "none"
 version: 1.0.0+16
 
 environment:
-  sdk: ^3.12.2
+  sdk: ^3.14.2
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  intl: ^0.20.2
+  intl: ^0.20.3
   dartz: ^0.10.1
   # The shared design system — core and the v5 generation only: each generation
   # is its own package, so this app resolves no other generation's dependencies.
+  # The design kit: its components and theme, the photo and video add-on, and
+  # core, the part with no widgets, for the domain and data layers.
+  system_design:
+    path: packages/mobile-system-design-kit/flutter/packages/system_design
   system_design_core:
-    path: packages/flutter-system-design-kit/packages/system_design_core
-  system_design_v5:
-    path: packages/flutter-system-design-kit/packages/system_design_v5
+    path: packages/mobile-system-design-kit/flutter/packages/system_design_core
+  system_design_media:
+    path: packages/mobile-system-design-kit/flutter/packages/system_design_media
   cupertino_icons: ^1.0.8
+  # Cupertino and Material, out of the SDK since Flutter 3.50; the kit draws on them.
+  cupertino_ui: ^1.1.8
+  material_ui: ^1.1.0
+  # The kit measures through it: ScreenUtilInit sits above MaterialApp.
+  flutter_screenutil: ^5.9.3
   go_router: ^15.1.2
   flutter_bloc: ^9.1.1
-  injectable: ^2.5.0
   get_it: ^8.0.3
   equatable: ^2.0.7
-  adaptive_theme: ^3.7.0
   carousel_slider: ^5.1.1
   collection: ^1.19.1
   sliver_tools: ^0.2.12
@@ -36,9 +43,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
-  build_runner: ^2.4.15
-  injectable_generator: ^2.7.0
-  melos: ^6.3.2
   mocktail: ^1.0.4
   bloc_test: ^10.0.0
   shared_preferences_platform_interface: ^2.4.2

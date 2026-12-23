@@ -1,15 +1,15 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 /// The Chat tab and one thread, which any feature can open by peer id: a
 /// seller id, or [supportPeerId] for the marketplace's own support desk.
 class ChatRoutes {
-  static const SdRouterV5 chats = SdRouterV5(
+  static const AppRoute chats = AppRoute(
     name: 'chats',
     path: '/chats',
     fullPath: '/chats',
   );
 
-  static const SdRouterV5 thread = SdRouterV5(
+  static const AppRoute thread = AppRoute(
     name: 'chat-thread',
     path: '/chat',
     fullPath: '/chat',

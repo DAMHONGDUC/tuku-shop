@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
+import 'package:tuku_shop/src/features/seller/domain/domain.dart';
 
 import '../widgets/chat_peer_avatar.dart';
 import 'chat_thread_controller.dart';
@@ -35,14 +36,15 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
 
     return BlocConsumer<ChatThreadController, ChatThreadState>(
       listenWhen: (a, b) => b.failureCount > a.failureCount,
-      listener: (context, _) => AppToast.of(
-        context,
-      ).show(loc.support_send_failed, type: AppToastType.error),
+      listener: (context, _) => SDNotice(
+        message: loc.support_send_failed,
+        kind: SDNoticeKind.error,
+      ).show(context),
       builder: (context, state) {
         final controller = context.read<ChatThreadController>();
         final support = peerId == ChatRoutes.supportPeerId;
@@ -59,20 +61,17 @@ class _View extends StatelessWidget {
                 loc.chat_quick_discount,
               ];
 
-        return SdKeyboardDismisserV5(
+        return SDKeyboardDismiss(
           child: Scaffold(
-            backgroundColor: colors.pageDefault,
-            appBar: AppTopBar(
-              centerTitle: false,
-              titleWidget: _Header(state: state, support: support),
-            ),
+            backgroundColor: colors.background,
+            appBar: _header(context, state, support),
             body: Column(
               children: [
                 Expanded(
                   child: switch (state.status) {
                     ChatThreadStatus.loading => const _Skeleton(),
                     ChatThreadStatus.error => Padding(
-                      padding: EdgeInsets.all(SdSpacingV5.s16),
+                      padding: EdgeInsets.all(SDSpacingConstant.r16),
                       child: SectionError(
                         onRetry: () => controller.open(peerId),
                       ),
@@ -93,71 +92,40 @@ class _View extends StatelessWidget {
       },
     );
   }
-}
 
-/// Who you talk to; a shop's header opens its listings.
-class _Header extends StatelessWidget {
-  const _Header({required this.state, required this.support});
-
-  final ChatThreadState state;
-  final bool support;
-
-  static String _compact(int n) => AppFormat.compactCount(n);
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    final loc = context.loc;
-    final seller = state.seller;
-    final name = support ? loc.chat_support_name : seller?.name ?? '';
-    final subtitle = support
-        ? loc.support_subtitle
-        : seller == null
-        ? ''
-        : loc.chat_seller_stats(
-            seller.rating.toStringAsFixed(1),
-            seller.responseRate,
-            _compact(seller.followerCount),
-          );
-
-    final header = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ChatPeerAvatar(seller: support ? null : seller, size: SdSpacingV5.s36),
-        SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-        Flexible(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: SdTextStyleV5.heading16()
-                    .wColor(colors.textDefault)
-                    .wDisplay(),
-              ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: SdTextStyleV5.body10().wColor(colors.textSubTitle),
-              ),
-            ],
-          ),
-        ),
-      ],
+  /// Who you talk to; a shop's picture opens its listings.
+  AppTopBar _header(BuildContext context, ChatThreadState state, bool support) {
+    final Seller? seller = state.seller;
+    final Widget avatar = ChatPeerAvatar(
+      seller: support ? null : seller,
+      size: SDSpacingConstant.r36,
     );
 
-    if (support || seller == null) return header;
-    return Semantics(
-      button: true,
-      label: loc.pdp_view_shop,
-      child: GestureDetector(
-        onTap: () => context.push(ShopRoutes.shopLocation(seller.id)),
-        child: header,
-      ),
+    return AppTopBar(
+      title: support ? context.loc.chat_support_name : seller?.name ?? '',
+      subtitle: switch (seller) {
+        _ when support => context.loc.support_subtitle,
+        null => null,
+        final Seller shop => context.loc.chat_seller_stats(
+          shop.rating.toStringAsFixed(1),
+          shop.responseRate,
+          AppFormat.compactCount(shop.followerCount),
+        ),
+      },
+      showCart: false,
+      actions: <Widget>[
+        if (support)
+          avatar
+        else if (seller != null)
+          SDPressableScale(
+            label: context.loc.pdp_view_shop,
+            onTap: () => context.push(ShopRoutes.shopLocation(seller.id)),
+            child: SizedBox.square(
+              dimension: SDDimension.touchTarget,
+              child: Center(child: avatar),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -176,10 +144,10 @@ class _Messages extends StatelessWidget {
     return ListView.builder(
       reverse: true,
       padding: EdgeInsets.fromLTRB(
-        SdSpacingV5.s16,
-        SdSpacingV5.s16,
-        SdSpacingV5.s16,
-        SdSpacingV5.s8,
+        SDDimension.gutter,
+        SDSpacingConstant.h16,
+        SDDimension.gutter,
+        SDSpacingConstant.h8,
       ),
       itemCount: messages.length + extra,
       itemBuilder: (context, index) {
@@ -192,7 +160,7 @@ class _Messages extends StatelessWidget {
         final sameSide = older != null && older.sender == message.sender;
         return Padding(
           padding: EdgeInsets.only(
-            top: sameSide ? SdSpacingV5.s4 : SdSpacingV5.s12,
+            top: sameSide ? SDSpacingConstant.h4 : SDSpacingConstant.h12,
           ),
           child: ChatBubble(message: message),
         );
@@ -211,18 +179,21 @@ class _Skeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     // Five bubbles from the top, all on the start side.
     return ListView(
-      padding: EdgeInsets.all(SdSpacingV5.s16),
+      padding: EdgeInsets.symmetric(
+        horizontal: SDDimension.gutter,
+        vertical: SDSpacingConstant.h16,
+      ),
       children: [
         for (final w in _widths) ...[
           FractionallySizedBox(
             alignment: AlignmentDirectional.centerStart,
             widthFactor: w,
-            child: const SkeletonBox(
-              height: SdSpacingV5.s44,
-              radius: SdSpacingV5.s16,
+            child: SDSkeleton(
+              height: SDSpacingConstant.h44,
+              radius: SDSpacingConstant.r16,
             ),
           ),
-          SdVerticalSpacingV5(value: SdSpacingV5.s12),
+          SizedBox(height: SDSpacingConstant.h12),
         ],
       ],
     );

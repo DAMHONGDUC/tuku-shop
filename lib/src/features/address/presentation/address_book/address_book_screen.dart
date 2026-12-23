@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/address/domain/domain.dart';
@@ -40,9 +40,48 @@ class _View extends StatelessWidget {
     }
   }
 
+  void _openActions(BuildContext context, AddressEntity address) {
+    final AddressBookController controller = context
+        .read<AddressBookController>();
+    void choose(VoidCallback action) {
+      Navigator.of(context, rootNavigator: true).pop();
+      action();
+    }
+
+    SDSheet(
+      title: address.label,
+      closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
+      child: SDCard(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (!address.isDefault) ...<Widget>[
+              SDRow(
+                label: context.loc.address_set_default,
+                emphasized: true,
+                leading: const SDIcon(SDGlyph.check),
+                onTap: () => choose(() => controller.setDefault(address.id)),
+              ),
+              const SDDivider(),
+            ],
+            SDRow(
+              label: context.loc.address_delete,
+              emphasized: true,
+              leading: SDIcon(
+                Icons.delete_outline_rounded,
+                color: context.palette.danger,
+              ),
+              onTap: () => choose(() => controller.delete(address.id)),
+            ),
+          ],
+        ),
+      ),
+    ).show<void>(context);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final empty = context.select<AddressBookController, bool>(
       (c) =>
           c.state.status == AddressBookStatus.loaded &&
@@ -50,59 +89,58 @@ class _View extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: colors.pageDefault,
+      backgroundColor: colors.background,
       appBar: AppTopBar(
         title: pickMode
             ? context.loc.address_pick_title
             : context.loc.address_book_title,
       ),
-      // With no addresses, Add sits in the bottom bar under the empty state.
-      bottomNavigationBar: empty
-          ? BottomActionBar(
-              child: AppButton(
-                label: context.loc.address_add,
-                onTap: () => _openForm(context),
-              ),
-            )
-          : null,
-      floatingActionButton: empty
-          ? null
-          : FloatingActionButton.extended(
-              backgroundColor: colors.primary,
-              foregroundColor: colors.onPrimary,
-              onPressed: () => _openForm(context),
-              icon: const Icon(Icons.add),
-              label: Text(context.loc.address_add),
-            ),
+      bottomNavigationBar: SDBottomActions(
+        actions: <Widget>[
+          SDButton(
+            label: context.loc.address_add,
+            icon: SDGlyph.add,
+            variant: empty
+                ? SDButtonVariant.primary
+                : SDButtonVariant.secondary,
+            onPressed: () => _openForm(context),
+          ),
+        ],
+      ),
       body: BlocBuilder<AddressBookController, AddressBookState>(
         builder: (context, state) {
           final controller = context.read<AddressBookController>();
           return switch (state.status) {
             AddressBookStatus.loading => ListView(
-              padding: EdgeInsets.all(SdSpacingV5.s16),
+              padding: EdgeInsets.symmetric(
+                horizontal: SDDimension.gutter,
+                vertical: SDSpacingConstant.h16,
+              ),
               children: const [ListSkeleton(lines: 3, card: true)],
             ),
             AddressBookStatus.error => Padding(
-              padding: EdgeInsets.all(SdSpacingV5.s16),
+              padding: EdgeInsets.all(SDSpacingConstant.r16),
               child: SectionError(onRetry: controller.load),
             ),
             AddressBookStatus.loaded when state.addresses.isEmpty => Center(
-              child: EmptyState(
+              child: SDEmptyState(
+                kind: SDEmptyKind.page,
                 icon: Icons.location_on_outlined,
                 title: context.loc.address_empty_title,
-                message: context.loc.address_empty_message,
+                body: context.loc.address_empty_message,
               ),
             ),
             AddressBookStatus.loaded => ListView.separated(
               padding: EdgeInsets.fromLTRB(
-                SdSpacingV5.s16,
-                SdSpacingV5.s8,
-                SdSpacingV5.s16,
-                96,
+                SDDimension.gutter,
+                SDSpacingConstant.h8,
+                SDDimension.gutter,
+                SDSpacingConstant.h16,
               ),
               itemCount: state.addresses.length,
-              separatorBuilder: (_, _) =>
-                  SdVerticalSpacingV5(value: SdSpacingV5.s12),
+              separatorBuilder: (_, _) {
+                return SizedBox(height: SDSpacingConstant.h12);
+              },
               itemBuilder: (context, index) {
                 final address = state.addresses[index];
                 return AddressCard(
@@ -113,31 +151,15 @@ class _View extends StatelessWidget {
                       : () => _openForm(context, address),
                   trailing: pickMode
                       ? IconButton(
-                          icon: Icon(
-                            Icons.edit_outlined,
-                            color: colors.iconSecondary,
-                          ),
+                          tooltip: context.loc.address_edit,
+                          icon: SDIcon(SDGlyph.edit, color: colors.muted),
                           onPressed: () => _openForm(context, address),
                         )
-                      : PopupMenuButton<String>(
-                          icon: Icon(
-                            Icons.more_vert,
-                            color: colors.iconSecondary,
-                          ),
-                          onSelected: (action) => action == 'default'
-                              ? controller.setDefault(address.id)
-                              : controller.delete(address.id),
-                          itemBuilder: (_) => [
-                            if (!address.isDefault)
-                              PopupMenuItem(
-                                value: 'default',
-                                child: Text(context.loc.address_set_default),
-                              ),
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text(context.loc.address_delete),
-                            ),
-                          ],
+                      : IconButton(
+                          tooltip: MaterialLocalizations.of(context)
+                              .showMenuTooltip,
+                          icon: SDIcon(Icons.more_vert, color: colors.muted),
+                          onPressed: () => _openActions(context, address),
                         ),
                 );
               },
@@ -166,64 +188,46 @@ class AddressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
-    return Material(
-      color: colors.cardDefault,
-      borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-        child: Container(
-          padding: EdgeInsets.all(SdSpacingV5.s16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-            border: Border.all(
-              color: selected ? colors.primary : colors.borderDefault,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return SDCard(
+      onTap: onTap,
+      outline: selected ? colors.primary : null,
+      padding: EdgeInsets.all(SDSpacingConstant.r16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        TagChip(
-                          label: address.label,
-                          color: colors.textSubTitle,
-                        ),
-                        if (address.isDefault) ...[
-                          SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-                          TagChip(
-                            label: context.loc.address_default,
-                            color: colors.primary,
-                          ),
-                        ],
-                      ],
-                    ),
-                    SdVerticalSpacingV5(value: SdSpacingV5.s8),
-                    Text(
-                      '${address.fullName} · ${address.phone}',
-                      style: SdTextStyleV5.body14().wSemiBold().wColor(
-                        colors.textDefault,
+                    TagChip(label: address.label, color: colors.muted),
+                    if (address.isDefault) ...[
+                      SizedBox(width: SDSpacingConstant.w8),
+                      TagChip(
+                        label: context.loc.address_default,
+                        color: colors.primary,
                       ),
-                    ),
-                    SdVerticalSpacingV5(value: SdSpacingV5.s4),
-                    Text(
-                      address.singleLine,
-                      style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
-                    ),
+                    ],
                   ],
                 ),
-              ),
-              ?trailing,
-            ],
+                SizedBox(height: SDSpacingConstant.h8),
+                Text(
+                  '${address.fullName} · ${address.phone}',
+                  style: SDTextStyle.bodyStrong(colors),
+                ),
+                SizedBox(height: SDSpacingConstant.h4),
+                Text(
+                  address.singleLine,
+                  style: SDTextStyle.body(colors).copyWith(color: colors.muted),
+                ),
+              ],
+            ),
           ),
-        ),
+          ?trailing,
+        ],
       ),
     );
   }

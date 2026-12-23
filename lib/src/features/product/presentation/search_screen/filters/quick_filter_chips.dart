@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
 import 'package:tuku_shop/src/features/product/presentation/category_products/sort_chips.dart';
@@ -18,11 +18,11 @@ class QuickFilterChips extends StatelessWidget {
   /// Opens the filter sheet with only [section].
   final ValueChanged<FilterSection> onOpen;
 
-  static const double height = SdSpacingV5.s48;
+  static double get height => SDDimension.touchTarget + SDSpacingConstant.h12;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return BlocBuilder<ProductListController, ProductListState>(
       buildWhen: (a, b) => a.query != b.query,
@@ -34,24 +34,25 @@ class QuickFilterChips extends StatelessWidget {
           height: height,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.borderDefault)),
+            border: Border(bottom: BorderSide(color: colors.line)),
           ),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(
-              horizontal: SdSpacingV5.s16,
-              vertical: SdSpacingV5.s6,
+              horizontal: SDDimension.gutter,
+              vertical: SDSpacingConstant.h6,
             ),
             itemCount: FilterSection.values.length,
-            separatorBuilder: (_, _) =>
-                SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+            separatorBuilder: (_, _) {
+              return SizedBox(width: SDSpacingConstant.w8);
+            },
             itemBuilder: (context, i) {
               final section = FilterSection.values[i];
               final value = _value(context, section, query, filtersState);
-              return AppChip(
+              return SDChoiceChip(
                 label: value ?? FilterSheet.title(context, section),
-                trailingIcon: Icons.keyboard_arrow_down_rounded,
                 selected: value != null,
+                opensSheet: true,
                 onTap: () => onOpen(section),
               );
             },

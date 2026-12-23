@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/product/presentation/product_list/product_grid_section.dart';
@@ -35,11 +35,11 @@ class _View extends StatelessWidget {
     final controller = context.read<ProductListController>();
 
     return Scaffold(
-      backgroundColor: context.colorTheme.pageDefault,
+      backgroundColor: context.palette.background,
       appBar: AppTopBar(title: title),
       body: LoadMoreListener(
         onLoadMore: controller.loadMore,
-        child: RefreshWrapper(
+        child: SDRefreshIndicator(
           onRefresh: controller.refresh,
           child: CustomScrollView(
             slivers: [
@@ -47,43 +47,43 @@ class _View extends StatelessWidget {
                 child: BlocBuilder<ProductListController, ProductListState>(
                   buildWhen: (a, b) =>
                       a.query != b.query || a.totalRecord != b.totalRecord,
-                  builder: (context, state) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SdVerticalSpacingV5(value: SdSpacingV5.s8),
-                      SortChips(
-                        sort: state.query.sort,
-                        onSaleOnly: state.query.onSaleOnly,
-                        showSaleChip: showSaleChip,
-                        onSortChanged: controller.changeSort,
-                        onSaleToggled: controller.toggleOnSaleOnly,
-                      ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          SdSpacingV5.s16,
-                          SdSpacingV5.s12,
-                          SdSpacingV5.s16,
-                          SdSpacingV5.s12,
+                  builder: (context, state) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: SDSpacingConstant.h8),
+                        SortChips(
+                          sort: state.query.sort,
+                          onSaleOnly: state.query.onSaleOnly,
+                          showSaleChip: showSaleChip,
+                          onSortChanged: controller.changeSort,
+                          onSaleToggled: controller.toggleOnSaleOnly,
                         ),
-                        child: Text(
-                          state.status == ProductListStatus.loaded
-                              ? context.loc.products_count(state.totalRecord)
-                              : ' ',
-                          style: SdTextStyleV5.body12().wColor(
-                            context.colorTheme.textSubTitle,
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            SDDimension.gutter,
+                            SDSpacingConstant.h12,
+                            SDDimension.gutter,
+                            SDSpacingConstant.h12,
+                          ),
+                          child: Text(
+                            state.status == ProductListStatus.loaded
+                                ? context.loc.products_count(state.totalRecord)
+                                : ' ',
+                            style: SDTextStyle.caption(context.palette),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    );
+                  },
                 ),
               ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
-                  SdSpacingV5.s16,
+                  SDDimension.gutter,
                   0,
-                  SdSpacingV5.s16,
-                  SdSpacingV5.s32 + MediaQuery.paddingOf(context).bottom,
+                  SDDimension.gutter,
+                  SDSpacingConstant.h32 + MediaQuery.paddingOf(context).bottom,
                 ),
                 sliver: const ProductGridSection.sliver(),
               ),

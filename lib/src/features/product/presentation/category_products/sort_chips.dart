@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
 
@@ -31,24 +31,27 @@ class SortChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: SdSpacingV5.s36,
+      height: SDDimension.touchTarget,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+        padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
         children: [
           for (final option in ProductSort.values) ...[
-            AppChip(
+            SDChoiceChip(
               label: label(context, option),
               selected: option == sort,
               onTap: () => onSortChanged(option),
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+            SizedBox(width: SDSpacingConstant.w8),
           ],
           if (showSaleChip)
-            AppChip(
+            SDChoiceChip(
               label: context.loc.filter_on_sale,
               selected: onSaleOnly,
-              icon: Icons.local_offer_outlined,
+              leading: SDIcon(
+                Icons.local_offer_outlined,
+                size: SDIconSize.small,
+              ),
               onTap: onSaleToggled,
             ),
         ],

@@ -1,14 +1,14 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 /// My orders live under the Profile tab.
 class MyOrderRoutes {
-  static const SdRouterV5 myOrder = SdRouterV5(
+  static const AppRoute myOrder = AppRoute(
     name: 'my-order',
     path: 'my-order',
     fullPath: '/profile/my-order',
   );
 
-  static const SdRouterV5 myOrderDetail = SdRouterV5(
+  static const AppRoute myOrderDetail = AppRoute(
     name: 'my-order-detail',
     path: 'my-order-detail',
     fullPath: '/profile/my-order/my-order-detail',
@@ -22,7 +22,7 @@ class MyOrderRoutes {
 
   /// One order pushed above the tabs, for links from outside the Profile
   /// tab (notifications).
-  static const SdRouterV5 orderDetail = SdRouterV5(
+  static const AppRoute orderDetail = AppRoute(
     name: 'order-detail',
     path: '/order',
     fullPath: '/order',

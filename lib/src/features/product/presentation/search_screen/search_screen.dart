@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
@@ -117,10 +117,10 @@ class _SearchViewState extends State<_SearchView> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final results = context.read<ProductListController>();
 
-    return SdKeyboardDismisserV5(
+    return SDKeyboardDismiss(
       child: BlocBuilder<ProductListController, ProductListState>(
         buildWhen: (a, b) => a.query != b.query,
         builder: (context, state) {
@@ -129,12 +129,14 @@ class _SearchViewState extends State<_SearchView> {
               query.keyword.isNotEmpty || !query.filters.isEmpty;
 
           return Scaffold(
-            backgroundColor: colors.pageDefault,
+            backgroundColor: colors.background,
             appBar: AppBar(
-              backgroundColor: colors.pageDefault,
-              surfaceTintColor: SdColorsV5.transparent,
+              backgroundColor: colors.background,
+              surfaceTintColor: Colors.transparent,
               titleSpacing: 0,
-              actionsPadding: EdgeInsets.only(right: SdSpacingV5.s8),
+              leadingWidth: AppBackButton.slotWidth,
+              leading: const AppBackButton(),
+              actionsPadding: EdgeInsets.only(right: SDSpacingConstant.w16),
               actions: [
                 FilterActionButton(
                   onTap: _openFilters,
@@ -143,21 +145,18 @@ class _SearchViewState extends State<_SearchView> {
                 const CartActionButton(),
               ],
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(QuickFilterChips.height),
+                preferredSize: Size.fromHeight(QuickFilterChips.height),
                 child: QuickFilterChips(
                   onOpen: (section) => _openFilters([section]),
                 ),
               ),
-              title: AppSearchBar(
+              title: SDSearchField(
                 controller: _textController,
-                hintText: context.loc.search_hint,
+                hint: context.loc.search_hint,
+                clearLabel: context.loc.search_clear,
                 autofocus: widget.autofocus,
                 onChanged: _search,
                 onSubmitted: (value) => _search(value, save: true),
-                onClear: () {
-                  _textController.clear();
-                  _search('');
-                },
               ),
             ),
             body: showResults
@@ -166,7 +165,10 @@ class _SearchViewState extends State<_SearchView> {
                     child: CustomScrollView(
                       slivers: [
                         SliverPadding(
-                          padding: EdgeInsets.all(SdSpacingV5.s16),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: SDDimension.gutter,
+                            vertical: SDSpacingConstant.h16,
+                          ),
                           sliver: ProductGridSection.sliver(
                             emptyTitle: context.loc.search_no_results_title,
                             emptyMessage: context.loc.search_no_results_message,
@@ -190,46 +192,48 @@ class _Suggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    final headingStyle = SdTextStyleV5.heading16().wColor(colors.textDefault);
+    final colors = context.palette;
+    final headingStyle = SDTextStyle.bodyStrong(colors);
 
     return BlocBuilder<SearchSuggestionsController, SearchSuggestionsState>(
       builder: (context, state) {
         return ListView(
-          padding: EdgeInsets.all(SdSpacingV5.s16),
+          padding: EdgeInsets.symmetric(
+            horizontal: SDDimension.gutter,
+            vertical: SDSpacingConstant.h16,
+          ),
           children: [
             if (state.recent.isNotEmpty) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(context.loc.search_recent, style: headingStyle),
-                  TextButton(
+                  SDButton(
+                    label: context.loc.search_clear,
+                    size: SDButtonSize.small,
+                    variant: SDButtonVariant.secondary,
                     onPressed: () => context
                         .read<SearchSuggestionsController>()
                         .clearRecent(),
-                    child: Text(
-                      context.loc.search_clear,
-                      style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
-                    ),
                   ),
                 ],
               ),
               _ChipWrap(items: state.recent, onPick: onPick),
-              SdVerticalSpacingV5(value: SdSpacingV5.s24),
+              SizedBox(height: SDSpacingConstant.h24),
             ],
             Text(context.loc.search_trending, style: headingStyle),
-            SdVerticalSpacingV5(value: SdSpacingV5.s12),
+            SizedBox(height: SDSpacingConstant.h12),
             if (state.isLoading)
-              const SkeletonBox(height: SdSpacingV5.s36, width: 240)
+              SDSkeleton(height: SDDimension.touchTarget, width: 240)
             else
               _ChipWrap(
                 items: state.trending,
                 onPick: onPick,
                 icon: Icons.trending_up_rounded,
               ),
-            SdVerticalSpacingV5(value: SdSpacingV5.s24),
+            SizedBox(height: SDSpacingConstant.h24),
             Text(context.loc.search_recommended, style: headingStyle),
-            SdVerticalSpacingV5(value: SdSpacingV5.s12),
+            SizedBox(height: SDSpacingConstant.h12),
             BlocProvider(
               create: (_) => getIt<ProductListController>()
                 ..load(
@@ -254,11 +258,19 @@ class _ChipWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: SdSpacingV5.s8,
-      runSpacing: SdSpacingV5.s8,
+      spacing: SDSpacingConstant.w8,
+      runSpacing: SDSpacingConstant.h8,
       children: [
         for (final item in items)
-          AppChip(label: item, icon: icon, onTap: () => onPick(item)),
+          SDChoiceChip(
+            label: item,
+            selected: false,
+            leading: switch (icon) {
+              final IconData mark => SDIcon(mark, size: SDIconSize.small),
+              null => null,
+            },
+            onTap: () => onPick(item),
+          ),
       ],
     );
   }

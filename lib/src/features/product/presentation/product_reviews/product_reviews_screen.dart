@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
@@ -48,7 +48,7 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return AddToCartFeedback(
       child: BlocConsumer<ProductDetailController, ProductDetailState>(
@@ -64,7 +64,7 @@ class _View extends StatelessWidget {
           final reviews = context.read<ProductReviewsController>();
 
           return Scaffold(
-            backgroundColor: colors.pageDefault,
+            backgroundColor: colors.background,
             appBar: AppTopBar(title: product?.name ?? context.loc.pdp_reviews),
             bottomNavigationBar: product == null
                 ? null
@@ -75,21 +75,21 @@ class _View extends StatelessWidget {
                 slivers: [
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
-                      SdSpacingV5.s16,
-                      SdSpacingV5.s8,
-                      SdSpacingV5.s16,
-                      SdSpacingV5.s16,
+                      SDDimension.gutter,
+                      SDSpacingConstant.h8,
+                      SDDimension.gutter,
+                      SDSpacingConstant.h16,
                     ),
                     sliver: SliverToBoxAdapter(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (product == null)
-                            const SkeletonBox(height: SdSpacingV5.s64)
+                            SDSkeleton(height: SDSpacingConstant.h64)
                           else
                             _Summary(product: product),
                           if (product != null) ...[
-                            SdVerticalSpacingV5(value: SdSpacingV5.s12),
+                            SizedBox(height: SDSpacingConstant.h12),
                             ReviewFilterChips(product: product),
                           ],
                         ],
@@ -98,10 +98,10 @@ class _View extends StatelessWidget {
                   ),
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
-                      SdSpacingV5.s16,
+                      SDDimension.gutter,
                       0,
-                      SdSpacingV5.s16,
-                      SdSpacingV5.s24,
+                      SDDimension.gutter,
+                      SDSpacingConstant.h24,
                     ),
                     sliver: _ReviewList(productId: productId),
                   ),
@@ -123,32 +123,25 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
-    return Container(
-      padding: EdgeInsets.all(SdSpacingV5.s16),
-      decoration: BoxDecoration(
-        color: colors.cardDefault,
-        borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-      ),
+    return SDCard(
+      padding: EdgeInsets.all(SDSpacingConstant.r16),
       child: Row(
         children: [
           Text(
             product.averageRating.toStringAsFixed(1),
-            style: SdTextStyleV5.heading32().copyWith(
-              color: colors.textDefault,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+            style: SDTextStyle.display(colors),
           ),
-          SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+          SizedBox(width: SDSpacingConstant.w12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ReviewStars(rating: product.averageRating),
-              SdVerticalSpacingV5(value: SdSpacingV5.s4),
+              SizedBox(height: SDSpacingConstant.h4),
               Text(
                 context.loc.pdp_reviews_count(product.ratingCount),
-                style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
+                style: SDTextStyle.caption(colors),
               ),
             ],
           ),
@@ -171,11 +164,12 @@ class _ReviewList extends StatelessWidget {
         // No reviews fills the rest of the page, centred.
         if (state.status == ProductReviewsStatus.loaded &&
             state.items.isEmpty) {
-          return SliverFillCenter(
-            child: EmptyState(
+          return SDEmptyFill(
+            empty: SDEmptyState(
+              kind: SDEmptyKind.page,
               icon: Icons.rate_review_outlined,
               title: context.loc.pdp_reviews,
-              message: state.isFiltered
+              body: state.isFiltered
                   ? context.loc.review_no_match
                   : context.loc.pdp_no_reviews,
             ),

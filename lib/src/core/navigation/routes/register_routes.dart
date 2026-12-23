@@ -1,7 +1,7 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class RegisterRoutes {
-  static const SdRouterV5 register = SdRouterV5(
+  static const AppRoute register = AppRoute(
     name: 'register',
     path: '/register',
     fullPath: '/register',

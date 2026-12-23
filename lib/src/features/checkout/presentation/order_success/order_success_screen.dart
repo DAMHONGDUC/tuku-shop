@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/order/domain/domain.dart';
@@ -32,7 +32,7 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return PopScope(
       canPop: false,
@@ -40,54 +40,57 @@ class _View extends StatelessWidget {
         if (!didPop) context.go(HomeRoutes.home.fullPath);
       },
       child: Scaffold(
-        backgroundColor: colors.pageDefault,
+        backgroundColor: colors.background,
         body: SafeArea(
           bottom: false,
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              SdSpacingV5.s24,
-              SdSpacingV5.s24,
-              SdSpacingV5.s24,
-              BottomActionBar.bottomGap(context),
+              SDSpacingConstant.w24,
+              SDSpacingConstant.h24,
+              SDSpacingConstant.w24,
+              (MediaQuery.viewPaddingOf(context).bottom +
+                  SDDimension.bottomEdge),
             ),
             child: Column(
               children: [
                 const Spacer(),
                 const _CheckBurst(),
-                SdVerticalSpacingV5(value: SdSpacingV5.s24),
+                SizedBox(height: SDSpacingConstant.h24),
                 Text(
                   context.loc.success_title,
-                  style: SdTextStyleV5.heading24().wColor(colors.textDefault),
+                  style: SDTextStyle.title(colors),
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                SizedBox(height: SDSpacingConstant.h8),
                 Text(
                   context.loc.success_message,
                   textAlign: TextAlign.center,
-                  style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
+                  style: SDTextStyle.body(colors).copyWith(color: colors.muted),
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s24),
+                SizedBox(height: SDSpacingConstant.h24),
                 BlocBuilder<OrderSuccessController, OrderEntity?>(
-                  builder: (context, order) => AnimatedSwitcher(
-                    duration: UIConstants.navNormal,
-                    child: order == null
-                        ? const SkeletonBox(
-                            height: 120,
-                            radius: UIConstants.cardRadius,
-                          )
-                        : _SummaryCard(order: order),
-                  ),
+                  builder: (context, order) {
+                    return AnimatedSwitcher(
+                      duration: UIConstants.navNormal,
+                      child: order == null
+                          ? SDSkeleton(
+                              height: 120,
+                              radius: UIConstants.cardRadius,
+                            )
+                          : _SummaryCard(order: order),
+                    );
+                  },
                 ),
                 const Spacer(),
-                AppButton(
+                SDButton(
                   label: context.loc.success_track,
-                  onTap: () =>
+                  onPressed: () =>
                       context.go(MyOrderRoutes.detailLocation(orderId)),
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s12),
-                AppButton(
+                SizedBox(height: SDSpacingConstant.h12),
+                SDButton(
                   label: context.loc.success_continue,
-                  style: AppButtonStyle.soft,
-                  onTap: () => context.go(HomeRoutes.home.fullPath),
+                  onPressed: () => context.go(HomeRoutes.home.fullPath),
+                  variant: SDButtonVariant.secondary,
                 ),
               ],
             ),
@@ -105,35 +108,27 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final locale = Localizations.localeOf(context).toLanguageTag();
 
-    Widget row(String label, String value) => Padding(
-      padding: EdgeInsets.symmetric(vertical: SdSpacingV5.s4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
-          ),
-          Text(
-            value,
-            style: SdTextStyleV5.body14().wSemiBold().copyWith(
-              color: colors.textDefault,
-              fontFeatures: const [FontFeature.tabularFigures()],
+    Widget row(String label, String value) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h4),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: SDTextStyle.body(colors).copyWith(color: colors.muted),
             ),
-          ),
-        ],
-      ),
-    );
+            Text(value, style: SDTextStyle.amount(colors)),
+          ],
+        ),
+      );
+    }
 
-    return Container(
-      padding: EdgeInsets.all(SdSpacingV5.s16),
-      decoration: BoxDecoration(
-        color: colors.cardDefault,
-        borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-      ),
+    return SDCard(
+      padding: EdgeInsets.all(SDSpacingConstant.r16),
       child: Column(
         children: [
           row(context.loc.success_order, '#${order.id}'),
@@ -154,14 +149,16 @@ class _CheckBurst extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final success = context.colorTheme.success;
+    final success = context.palette.success;
     final animate = !MediaQuery.disableAnimationsOf(context);
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: animate ? 0 : 1, end: 1),
       duration: const Duration(milliseconds: 650),
       curve: Curves.elasticOut,
-      builder: (context, t, child) => Transform.scale(scale: t, child: child),
+      builder: (context, t, child) {
+        return Transform.scale(scale: t, child: child);
+      },
       child: Container(
         width: 112,
         height: 112,

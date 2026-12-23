@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// Three pulsing dots while the other side writes an answer.
@@ -25,45 +25,47 @@ class _TypingBubbleState extends State<TypingBubble>
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Padding(
-      padding: EdgeInsets.only(top: SdSpacingV5.s12),
+      padding: EdgeInsets.only(top: SDSpacingConstant.h12),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: SdSpacingV5.s16,
-            vertical: SdSpacingV5.s14,
+            horizontal: SDSpacingConstant.w16,
+            vertical: SDSpacingConstant.h14,
           ),
           decoration: BoxDecoration(
-            color: colors.cardDefault,
-            borderRadius: BorderRadius.circular(SdSpacingV5.s16),
+            color: colors.chip,
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
           ),
           child: AnimatedBuilder(
             animation: _pulse,
-            builder: (context, _) => Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 3; i++) ...[
-                  if (i > 0) SdHorizontalSpacingV5(value: SdSpacingV5.s4),
-                  Opacity(
-                    // Each dot peaks a third of a cycle after the last.
-                    opacity:
-                        0.3 +
-                        0.7 * (1 - ((_pulse.value * 3 - i) % 3).clamp(0, 1)),
-                    child: Container(
-                      width: SdSpacingV5.s6,
-                      height: SdSpacingV5.s6,
-                      decoration: BoxDecoration(
-                        color: colors.textSubTitle,
-                        shape: BoxShape.circle,
+            builder: (context, _) {
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) SizedBox(width: SDSpacingConstant.w4),
+                    Opacity(
+                      // Each dot peaks a third of a cycle after the last.
+                      opacity:
+                          0.3 +
+                          0.7 * (1 - ((_pulse.value * 3 - i) % 3).clamp(0, 1)),
+                      child: Container(
+                        width: SDSpacingConstant.w6,
+                        height: SDSpacingConstant.h6,
+                        decoration: BoxDecoration(
+                          color: colors.muted,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),

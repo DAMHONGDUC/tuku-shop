@@ -1,14 +1,14 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 /// The address book, pushed above the tabs.
 class AddressRoutes {
-  static const SdRouterV5 addresses = SdRouterV5(
+  static const AppRoute addresses = AppRoute(
     name: 'addresses',
     path: '/addresses',
     fullPath: '/addresses',
   );
 
-  static const SdRouterV5 addressForm = SdRouterV5(
+  static const AppRoute addressForm = AppRoute(
     name: 'address-form',
     path: 'form',
     fullPath: '/addresses/form',

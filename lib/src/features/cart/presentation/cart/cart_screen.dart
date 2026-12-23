@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/cart/domain/domain.dart';
 
@@ -14,19 +14,20 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return BlocConsumer<CartController, CartState>(
       listenWhen: (a, b) => b.failureCount > a.failureCount,
-      listener: (context, state) => AppToast.of(
-        context,
-      ).show(context.loc.cart_update_failed, type: AppToastType.error),
+      listener: (context, state) => SDNotice(
+        message: context.loc.cart_update_failed,
+        kind: SDNoticeKind.error,
+      ).show(context),
       builder: (context, state) {
         final controller = context.read<CartController>();
         final empty = state.status == CartStatus.loaded && state.lines.isEmpty;
 
         return Scaffold(
-          backgroundColor: colors.pageDefault,
+          backgroundColor: colors.background,
           appBar: AppTopBar(
             title: state.itemCount > 0
                 ? context.loc.cart_title_count(state.itemCount)
@@ -35,22 +36,23 @@ class CartScreen extends StatelessWidget {
           ),
           body: SafeArea(
             bottom: false,
-            child: RefreshWrapper(
+            child: SDRefreshIndicator(
               onRefresh: controller.load,
               child: empty
-                  ? FillCenterScrollView(
-                      child: EmptyState(
+                  ? EmptyScrollView(
+                      empty: SDEmptyState(
+                        kind: SDEmptyKind.page,
                         icon: Icons.shopping_bag_outlined,
                         title: context.loc.cart_empty_title,
-                        message: context.loc.cart_empty_message,
+                        body: context.loc.cart_empty_message,
                       ),
                     )
                   : ListView(
                       padding: EdgeInsets.fromLTRB(
-                        SdSpacingV5.s16,
-                        SdSpacingV5.s8,
-                        SdSpacingV5.s16,
-                        SdSpacingV5.s24,
+                        SDDimension.gutter,
+                        SDSpacingConstant.h8,
+                        SDDimension.gutter,
+                        SDSpacingConstant.h24,
                       ),
                       children: [
                         switch (state.status) {
@@ -65,11 +67,13 @@ class CartScreen extends StatelessWidget {
             ),
           ),
           bottomNavigationBar: empty
-              ? BottomActionBar(
-                  child: AppButton(
-                    label: context.loc.common_start_shopping,
-                    onTap: () => context.go(HomeRoutes.home.fullPath),
-                  ),
+              ? SDBottomActions(
+                  actions: <Widget>[
+                    SDButton(
+                      label: context.loc.common_start_shopping,
+                      onPressed: () => context.go(HomeRoutes.home.fullPath),
+                    ),
+                  ],
                 )
               : state.status == CartStatus.loaded
               ? _CheckoutDock(summary: state.summary)
@@ -87,29 +91,18 @@ class _CartBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final summary = state.summary;
-    final card = BoxDecoration(
-      color: colors.cardDefault,
-      borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Rows run edge to edge so a swiped row's Delete fills the corner.
-        Container(
-          decoration: card,
-          clipBehavior: Clip.antiAlias,
+        SDCard(
           child: Column(
             children: [
               for (var i = 0; i < state.lines.length; i++) ...[
-                if (i > 0)
-                  SdDividerV5(
-                    indent: SdSpacingV5.s16,
-                    endIndent: SdSpacingV5.s16,
-                    color: colors.borderDefault,
-                  ),
+                if (i > 0) const SDDivider(),
                 _CartLineTile(
                   key: ValueKey(state.lines[i].id),
                   line: state.lines[i],
@@ -118,25 +111,21 @@ class _CartBody extends StatelessWidget {
             ],
           ),
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
-        Container(
-          padding: EdgeInsets.all(SdSpacingV5.s12),
-          decoration: BoxDecoration(
-            color: colors.accentSoft,
-            borderRadius: BorderRadius.circular(SdSpacingV5.s12),
-          ),
+        SizedBox(height: SDSpacingConstant.h12),
+        SDCard(
+          color: colors.accentSoft,
+          padding: EdgeInsets.all(SDSpacingConstant.r16),
           child: Column(
             children: [
               Row(
                 children: [
-                  SdIconV5(
-                    iconData: summary.qualifiesForFreeShipping
+                  SDIcon(
+                    summary.qualifiesForFreeShipping
                         ? Icons.check_circle_outline_rounded
                         : Icons.local_shipping_outlined,
-                    iconSize: SdSpacingV5.s20,
-                    color: colors.accent,
+                    color: colors.primary,
                   ),
-                  SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+                  SizedBox(width: SDSpacingConstant.w8),
                   Expanded(
                     child: Text(
                       summary.qualifiesForFreeShipping
@@ -144,32 +133,34 @@ class _CartBody extends StatelessWidget {
                           : context.loc.cart_free_shipping_nudge(
                               AppFormat.price(summary.amountToFreeShipping),
                             ),
-                      style: SdTextStyleV5.body12().wColor(colors.textDefault),
+                      style: SDTextStyle.caption(colors)
+                          .copyWith(color: colors.ink),
                     ),
                   ),
                 ],
               ),
-              SdVerticalSpacingV5(value: SdSpacingV5.s8),
+              SizedBox(height: SDSpacingConstant.h8),
               ClipRRect(
-                borderRadius: BorderRadius.circular(SdSpacingV5.s2),
+                borderRadius: BorderRadius.circular(SDSpacingConstant.r3),
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(end: summary.freeShippingProgress),
                   duration: UIConstants.navNormal,
-                  builder: (context, value, _) => LinearProgressIndicator(
-                    value: value,
-                    minHeight: SdSpacingV5.s4,
-                    color: colors.accent,
-                    backgroundColor: colors.accent.withValues(alpha: 0.18),
-                  ),
+                  builder: (context, value, _) {
+                    return LinearProgressIndicator(
+                      value: value,
+                      minHeight: SDSpacingConstant.h4,
+                      color: colors.primary,
+                      backgroundColor: colors.primary.withValues(alpha: 0.18),
+                    );
+                  },
                 ),
               ),
             ],
           ),
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
-        Container(
-          decoration: card,
-          padding: EdgeInsets.all(SdSpacingV5.s16),
+        SizedBox(height: SDSpacingConstant.h12),
+        SDCard(
+          padding: EdgeInsets.all(SDSpacingConstant.r16),
           child: Column(
             children: [
               _SummaryRow(
@@ -177,14 +168,14 @@ class _CartBody extends StatelessWidget {
                 value: AppFormat.price(summary.subtotal),
               ),
               if (summary.savings > 0) ...[
-                SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                SizedBox(height: SDSpacingConstant.h8),
                 _SummaryRow(
                   label: context.loc.cart_savings,
                   value: '−${AppFormat.price(summary.savings)}',
                   valueColor: colors.success,
                 ),
               ],
-              SdVerticalSpacingV5(value: SdSpacingV5.s8),
+              SizedBox(height: SDSpacingConstant.h8),
               _SummaryRow(
                 label: context.loc.cart_shipping,
                 value: context.loc.cart_shipping_at_checkout,
@@ -203,31 +194,38 @@ class _CartLineTile extends StatelessWidget {
   final CartLine line;
 
   Future<void> _remove(BuildContext context) async {
-    final controller = context.read<CartController>();
-    // Taken before the await: the removed line's context is gone after.
-    final toast = AppToast.of(context);
-    final message = context.loc.cart_removed(line.name);
-    final undo = context.loc.common_undo;
-    final removed = await controller.remove(line.id);
-    if (removed == null) return;
-    toast.show(
-      message,
+    final CartController controller = context.read<CartController>();
+    // Taken before the await: the removed line's context is gone after, the screen's is not.
+    final BuildContext screen = Scaffold.of(context).context;
+    final String message = context.loc.cart_removed(line.name);
+    final String undo = context.loc.common_undo;
+    final CartLine? removed = await controller.remove(line.id);
+
+    if (removed == null || !screen.mounted) return;
+
+    SDNotice(
+      message: message,
       actionLabel: undo,
       onAction: () => controller.undoRemove(removed),
-    );
+    ).show(screen);
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
-    return SwipeAction(
-      label: context.loc.common_delete,
-      onAction: () => _remove(context),
+    return SDSwipeRow(
+      rowKey: ValueKey<String>(line.id),
+      end: SDSwipeAction(
+        icon: Icons.delete_outline_rounded,
+        label: context.loc.common_delete,
+        color: colors.danger,
+        onTriggered: () => _remove(context),
+      ),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: SdSpacingV5.s16,
-          vertical: SdSpacingV5.s12,
+          horizontal: SDSpacingConstant.w16,
+          vertical: SDSpacingConstant.h12,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,7 +241,7 @@ class _CartLineTile extends StatelessWidget {
                 borderRadius: UIConstants.imageRadius,
               ),
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,9 +254,7 @@ class _CartLineTile extends StatelessWidget {
                           line.name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: SdTextStyleV5.body14().wColor(
-                            colors.textDefault,
-                          ),
+                          style: SDTextStyle.body(colors),
                         ),
                       ),
                       Semantics(
@@ -268,11 +264,11 @@ class _CartLineTile extends StatelessWidget {
                           onTap: () => _remove(context),
                           customBorder: const CircleBorder(),
                           child: Padding(
-                            padding: EdgeInsets.all(SdSpacingV5.s4),
+                            padding: EdgeInsets.all(SDSpacingConstant.r4),
                             child: Icon(
                               Icons.close,
-                              size: SdSpacingV5.s18,
-                              color: colors.iconSecondary,
+                              size: SDSpacingConstant.r18,
+                              color: colors.muted,
                             ),
                           ),
                         ),
@@ -281,9 +277,9 @@ class _CartLineTile extends StatelessWidget {
                   ),
                   Text(
                     '${line.colorName} · ${line.size}',
-                    style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
+                    style: SDTextStyle.caption(colors),
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                  SizedBox(height: SDSpacingConstant.h8),
                   Row(
                     children: [
                       Expanded(
@@ -325,16 +321,19 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: SdTextStyleV5.body14().wColor(colors.textSubTitle)),
+        Text(
+          label,
+          style: SDTextStyle.body(colors).copyWith(color: colors.muted),
+        ),
         Text(
           value,
-          style: SdTextStyleV5.body14().copyWith(
-            color: valueColor ?? colors.textDefault,
-            fontFeatures: const [FontFeature.tabularFigures()],
+          style: SDTextStyle.body(colors).copyWith(
+            color: valueColor ?? colors.ink,
+            fontFeatures: SDTextStyle.tabular,
           ),
         ),
       ],
@@ -349,30 +348,27 @@ class _CheckoutDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
-    return BottomActionBar(
+    return BottomDock(
       child: Row(
         children: [
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                context.loc.cart_total,
-                style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
-              ),
+              Text(context.loc.cart_total, style: SDTextStyle.caption(colors)),
               PriceText(
                 price: summary.subtotal,
-                style: SdTextStyleV5.heading20(),
+                style: SDTextStyle.title(colors),
               ),
             ],
           ),
-          SdHorizontalSpacingV5(value: SdSpacingV5.s16),
+          SizedBox(width: SDSpacingConstant.w16),
           Expanded(
-            child: AppButton(
+            child: SDButton(
               label: context.loc.cart_checkout,
-              onTap: () => context.push(CheckoutRoutes.checkout.fullPath),
+              onPressed: () => context.push(CheckoutRoutes.checkout.fullPath),
             ),
           ),
         ],

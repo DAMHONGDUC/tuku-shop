@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// What sits at the start of each placeholder row.
@@ -50,8 +50,6 @@ class ListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-
     Widget row(int i) {
       final widths = _widths[i % _widths.length];
       final content = Row(
@@ -59,13 +57,13 @@ class ListSkeleton extends StatelessWidget {
         children: [
           switch (leading) {
             ListSkeletonLeading.none => const SizedBox.shrink(),
-            ListSkeletonLeading.avatar => const Padding(
-              padding: EdgeInsets.only(right: SdSpacingV5.s12),
-              child: SkeletonBox(width: 44, height: 44, radius: 22),
+            ListSkeletonLeading.avatar => Padding(
+              padding: EdgeInsets.only(right: SDSpacingConstant.w12),
+              child: SDSkeleton(width: 44, height: 44, radius: 22),
             ),
-            ListSkeletonLeading.thumbnail => const Padding(
-              padding: EdgeInsets.only(right: SdSpacingV5.s12),
-              child: SkeletonBox(
+            ListSkeletonLeading.thumbnail => Padding(
+              padding: EdgeInsets.only(right: SDSpacingConstant.w12),
+              child: SDSkeleton(
                 width: 64,
                 height: 80,
                 radius: UIConstants.imageRadius,
@@ -77,12 +75,14 @@ class ListSkeleton extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (var l = 0; l < lines.clamp(1, 3); l++) ...[
-                  if (l > 0) SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                  if (l > 0) SizedBox(height: SDSpacingConstant.h8),
                   FractionallySizedBox(
                     alignment: AlignmentDirectional.centerStart,
                     widthFactor: widths[l],
-                    child: SkeletonBox(
-                      height: l == 0 ? SdSpacingV5.s14 : SdSpacingV5.s12,
+                    child: SDSkeleton(
+                      height: l == 0
+                          ? SDSpacingConstant.h14
+                          : SDSpacingConstant.h12,
                     ),
                   ),
                 ],
@@ -93,17 +93,13 @@ class ListSkeleton extends StatelessWidget {
       );
 
       if (card) {
-        return Container(
-          padding: EdgeInsets.all(SdSpacingV5.s16),
-          decoration: BoxDecoration(
-            color: colors.cardDefault,
-            borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-          ),
+        return SDCard(
+          padding: EdgeInsets.all(SDSpacingConstant.r16),
           child: content,
         );
       }
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: SdSpacingV5.s12),
+        padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h12),
         child: content,
       );
     }
@@ -112,8 +108,8 @@ class ListSkeleton extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < rows; i++) ...[
-          if (i > 0 && card) SdVerticalSpacingV5(value: SdSpacingV5.s12),
-          if (i > 0 && divided) SdDividerV5(color: colors.borderDefault),
+          if (i > 0 && card) SizedBox(height: SDSpacingConstant.h12),
+          if (i > 0 && divided) const SDDivider(),
           row(i),
         ],
       ],

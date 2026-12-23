@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// A product photo that arcs from where it was added into the cart button
@@ -15,7 +15,7 @@ class FlyToCart {
   static const _lift = 96.0;
 
   /// The photo's size as it reaches the button.
-  static const _endSize = SdSpacingV5.s20;
+  static double get _endSize => SDSpacingConstant.r20;
 
   static void launch(
     BuildContext context, {
@@ -43,41 +43,43 @@ class FlyToCart {
 
     late final OverlayEntry entry;
     entry = OverlayEntry(
-      builder: (_) => AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) {
-          final t = path.value;
-          final u = 1 - t;
-          // Quadratic Bézier through [peak].
-          final center = start * (u * u) + peak * (2 * u * t) + end * (t * t);
-          final size = Size.lerp(
-            from.size,
-            const Size.square(_endSize),
-            shrink.value,
-          )!;
-          // Fades over the last fifth, into the button.
-          final opacity = ((1 - controller.value) / 0.2).clamp(0.0, 1.0);
+      builder: (_) {
+        return AnimatedBuilder(
+          animation: controller,
+          builder: (context, _) {
+            final t = path.value;
+            final u = 1 - t;
+            // Quadratic Bézier through [peak].
+            final center = start * (u * u) + peak * (2 * u * t) + end * (t * t);
+            final size = Size.lerp(
+              from.size,
+              Size.square(_endSize),
+              shrink.value,
+            )!;
+            // Fades over the last fifth, into the button.
+            final opacity = ((1 - controller.value) / 0.2).clamp(0.0, 1.0);
 
-          return Positioned.fromRect(
-            rect: Rect.fromCenter(
-              center: center,
-              width: size.width,
-              height: size.height,
-            ),
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: opacity,
-                child: CatalogImage(
-                  path: imagePath,
-                  borderRadius:
-                      size.shortestSide / 2 * shrink.value +
-                      UIConstants.imageRadius * (1 - shrink.value),
+            return Positioned.fromRect(
+              rect: Rect.fromCenter(
+                center: center,
+                width: size.width,
+                height: size.height,
+              ),
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: opacity,
+                  child: CatalogImage(
+                    path: imagePath,
+                    borderRadius:
+                        size.shortestSide / 2 * shrink.value +
+                        UIConstants.imageRadius * (1 - shrink.value),
+                  ),
                 ),
               ),
-            ),
-          );
-        },
-      ),
+            );
+          },
+        );
+      },
     );
 
     overlay.insert(entry);

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/banner/presentation/banner_carousel_section/banner_carousel_controller.dart';
@@ -78,16 +78,16 @@ class _HomeScreenState extends State<HomeScreen> {
     VoidCallback? onSeeAll,
   }) {
     return Padding(
-      padding: EdgeInsets.only(top: SdSpacingV5.s24),
+      padding: EdgeInsets.only(top: SDSpacingConstant.h24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+            padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
             child: SectionHeader(
               title: title,
-              actionText: onSeeAll == null ? '' : context.loc.common_see_all,
-              onActionTap: onSeeAll,
+              actionLabel: onSeeAll == null ? null : context.loc.common_see_all,
+              onAction: onSeeAll,
             ),
           ),
           child,
@@ -99,8 +99,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _strip(ProductListController controller) {
     return BlocProvider.value(
       value: controller,
-      child: const Padding(
-        padding: EdgeInsets.only(left: SdSpacingV5.s16),
+      child: Padding(
+        padding: EdgeInsets.only(left: SDDimension.gutter),
         child: ProductStripSection(),
       ),
     );
@@ -111,12 +111,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final loc = context.loc;
 
     return ColoredBox(
-      color: context.colorTheme.pageDefault,
+      color: context.palette.background,
       child: SafeArea(
         bottom: false,
         child: LoadMoreListener(
           onLoadMore: _forYou.loadMore,
-          child: RefreshWrapper(
+          child: SDRefreshIndicator(
             onRefresh: _loadAll,
             child: CustomScrollView(
               slivers: [
@@ -127,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: SdSpacingV5.s16,
+                          horizontal: SDDimension.gutter,
                         ),
                         child: BlocProvider.value(
                           value: _banners,
@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         onSeeAll: () =>
                             context.go(CategoriesRoutes.categories.fullPath),
                         child: Padding(
-                          padding: EdgeInsets.only(left: SdSpacingV5.s16),
+                          padding: EdgeInsets.only(left: SDDimension.gutter),
                           child: BlocProvider.value(
                             value: _categories,
                             child: const CategoriesSection(),
@@ -172,7 +172,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: loc.home_just_for_you,
                         child: Padding(
                           padding: EdgeInsets.symmetric(
-                            horizontal: SdSpacingV5.s16,
+                            horizontal: SDDimension.gutter,
                           ),
                           child: BlocProvider.value(
                             value: _forYou,
@@ -180,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(height: FloatingBottomNav.contentInset(context)),
+                      SizedBox(height: SDDimension.navClearance(context)),
                     ],
                   ),
                 ),

@@ -1,16 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/auth/domain/domain.dart';
 
 import 'components/demo_account_card.dart';
-import 'components/login_text_field.dart';
 import 'login_controller.dart';
 
-final _kLogoSize = SdSpacingV5.s64;
+final _kLogoSize = SDSpacingConstant.r64;
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -74,15 +73,16 @@ class _LoginViewState extends State<_LoginView> {
     if (state is LoginSuccessState) {
       context.go(HomeRoutes.home.fullPath);
     } else if (state is LoginFailureState) {
-      AppToast.of(
-        context,
-      ).show(_failureText(state.reason), type: AppToastType.error);
+      SDNotice(
+        message: _failureText(state.reason),
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return BlocConsumer<LoginController, LoginState>(
       listener: _onStateChanged,
@@ -90,72 +90,67 @@ class _LoginViewState extends State<_LoginView> {
         final isLoading = state is LoginLoadingState;
         final validation = state is LoginValidationErrorState ? state : null;
 
-        return SdKeyboardDismisserV5(
-          child: SdSafeAreaScaffoldV5(
-            backgroundColor: colors.pageDefault,
-            contentBgColor: colors.pageDefault,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: SdSpacingV5.s24,
-                vertical: SdSpacingV5.s40,
-              ),
-              child: AutofillGroup(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _LoginHeader(),
-                    SdVerticalSpacingV5(value: SdSpacingV5.s32),
-                    DemoAccountCard(onUse: _fillDemoAccount),
-                    SdVerticalSpacingV5(value: SdSpacingV5.s24),
-                    LoginTextField(
-                      controller: _emailController,
-                      label: context.loc.login_email_label,
-                      hint: context.loc.login_email_hint,
-                      prefixIcon: Icons.mail_outline,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.email],
-                      errorText: _fieldErrorText(validation?.emailError),
-                    ),
-                    SdVerticalSpacingV5(value: SdSpacingV5.s16),
-                    LoginTextField(
-                      controller: _passwordController,
-                      label: context.loc.login_password_label,
-                      hint: context.loc.login_password_hint,
-                      prefixIcon: Icons.lock_outline,
-                      obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.password],
-                      errorText: _fieldErrorText(validation?.passwordError),
-                      onSubmitted: (_) => _submit(),
-                      suffix: SdIconButtonV5(
-                        onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword,
-                        ),
-                        icon: SdIconV5(
-                          iconData: _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          iconSize: SdSpacingV5.s20,
-                          color: colors.iconSecondary,
+        return SDKeyboardDismiss(
+          child: Scaffold(
+            backgroundColor: colors.background,
+            body: SafeArea(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: SDSpacingConstant.w24,
+                  vertical: SDSpacingConstant.h40,
+                ),
+                child: AutofillGroup(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _LoginHeader(),
+                      SizedBox(height: SDSpacingConstant.h32),
+                      DemoAccountCard(onUse: _fillDemoAccount),
+                      SizedBox(height: SDSpacingConstant.h24),
+                      SDTextField(
+                        controller: _emailController,
+                        label: context.loc.login_email_label,
+                        hint: context.loc.login_email_hint,
+                        prefixIcon: Icons.mail_outline,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        errorText: _fieldErrorText(validation?.emailError),
+                      ),
+                      SizedBox(height: SDSpacingConstant.h16),
+                      SDTextField(
+                        controller: _passwordController,
+                        label: context.loc.login_password_label,
+                        hint: context.loc.login_password_hint,
+                        prefixIcon: Icons.lock_outline,
+                        obscureText: _obscurePassword,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.password],
+                        errorText: _fieldErrorText(validation?.passwordError),
+                        onSubmitted: (_) => _submit(),
+                        suffix: IconButton(
+                          tooltip: context.loc.login_password_label,
+                          onPressed: () => setState(
+                            () => _obscurePassword = !_obscurePassword,
+                          ),
+                          icon: SDIcon(
+                            _obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: colors.muted,
+                          ),
                         ),
                       ),
-                    ),
-                    SdVerticalSpacingV5(value: SdSpacingV5.s32),
-                    SdButtonV5(
-                      title: isLoading
-                          ? context.loc.login_signing_in
-                          : context.loc.login_button,
-                      widthType: SdButtonWidthV5.full,
-                      buttonSize: SdButtonSizeV5.large,
-                      borderRadiusValue: SdSpacingV5.s12,
-                      isDisabled: isLoading,
-                      colorConfig: Helper.getSdButtonColorConfig(context),
-                      onTap: _submit,
-                    ),
-                    SdVerticalSpacingV5(value: SdSpacingV5.s24),
-                    _RegisterPrompt(),
-                  ],
+                      SizedBox(height: SDSpacingConstant.h32),
+                      SDButton(
+                        label: context.loc.login_button,
+                        onPressed: _submit,
+                        busy: isLoading,
+                      ),
+                      SizedBox(height: SDSpacingConstant.h24),
+                      _RegisterPrompt(),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -171,7 +166,7 @@ class _LoginHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Column(
       children: [
@@ -180,33 +175,25 @@ class _LoginHeader extends StatelessWidget {
           height: _kLogoSize,
           decoration: BoxDecoration(
             color: colors.primary,
-            borderRadius: BorderRadius.circular(SdSpacingV5.s16),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
           ),
           child: Center(
-            child: SdIconV5(
-              iconData: Icons.shopping_bag_outlined,
-              iconSize: SdSpacingV5.s32,
+            child: SDIcon(
+              Icons.shopping_bag_outlined,
+              size: SDIconSize.large,
               color: colors.onPrimary,
             ),
           ),
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s16),
-        Text(
-          context.loc.app_name,
-          style: SdTextStyleV5.heading24()
-              .wColor(colors.textDefault)
-              .wDisplay(),
-        ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s24),
-        Text(
-          context.loc.login_title,
-          style: SdTextStyleV5.heading24().copyWith(color: colors.textDefault),
-        ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s8),
+        SizedBox(height: SDSpacingConstant.h16),
+        Text(context.loc.app_name, style: SDTextStyle.title(colors)),
+        SizedBox(height: SDSpacingConstant.h24),
+        Text(context.loc.login_title, style: SDTextStyle.title(colors)),
+        SizedBox(height: SDSpacingConstant.h8),
         Text(
           context.loc.login_subtitle,
           textAlign: TextAlign.center,
-          style: SdTextStyleV5.body14().copyWith(color: colors.textSubTitle),
+          style: SDTextStyle.body(colors).copyWith(color: colors.muted),
         ),
       ],
     );
@@ -218,23 +205,21 @@ class _RegisterPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
+      spacing: SDSpacingConstant.w12,
       children: [
         Text(
           context.loc.login_no_account,
-          style: SdTextStyleV5.body14().copyWith(color: colors.textSubTitle),
+          style: SDTextStyle.body(colors).copyWith(color: colors.muted),
         ),
-        TextButton(
+        SDButton(
+          label: context.loc.login_register,
+          size: SDButtonSize.small,
+          variant: SDButtonVariant.secondary,
           onPressed: () => context.push(RegisterRoutes.register.fullPath),
-          child: Text(
-            context.loc.login_register,
-            style: SdTextStyleV5.body14().wSemiBold().copyWith(
-              color: colors.primary,
-            ),
-          ),
         ),
       ],
     );

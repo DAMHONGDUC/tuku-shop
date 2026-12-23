@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/chat/domain/domain.dart';
@@ -28,20 +28,20 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
 
     return Scaffold(
-      backgroundColor: colors.pageDefault,
+      backgroundColor: colors.background,
       appBar: AppTopBar(title: loc.chat_title, large: true),
       body: BlocBuilder<ChatListController, ChatListState>(
         builder: (context, state) {
           final controller = context.read<ChatListController>();
-          return RefreshWrapper(
+          return SDRefreshIndicator(
             onRefresh: controller.load,
             child: switch (state.status) {
               ChatListStatus.loading => ListView(
-                padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+                padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
                 children: const [
                   ListSkeleton(
                     leading: ListSkeletonLeading.avatar,
@@ -50,27 +50,30 @@ class _View extends StatelessWidget {
                 ],
               ),
               ChatListStatus.error => ListView(
-                padding: EdgeInsets.all(SdSpacingV5.s16),
+                padding: EdgeInsets.symmetric(
+                  horizontal: SDDimension.gutter,
+                  vertical: SDSpacingConstant.h16,
+                ),
                 children: [SectionError(onRetry: controller.load)],
               ),
               ChatListStatus.loaded when state.conversations.isEmpty =>
-                FillCenterScrollView(
-                  child: EmptyState(
+                EmptyScrollView(
+                  empty: SDEmptyState(
+                    kind: SDEmptyKind.page,
                     icon: Icons.chat_bubble_outline_rounded,
                     title: loc.chat_empty_title,
-                    message: loc.chat_empty_message,
+                    body: loc.chat_empty_message,
                   ),
                 ),
               ChatListStatus.loaded => ListView.separated(
                 padding: EdgeInsets.only(
-                  top: SdSpacingV5.s4,
-                  bottom: FloatingBottomNav.contentInset(context),
+                  top: SDSpacingConstant.h4,
+                  bottom: SDDimension.navClearance(context),
                 ),
                 itemCount: state.conversations.length,
-                separatorBuilder: (_, _) => SdDividerV5(
-                  indent: SdSpacingV5.s16 + SdSpacingV5.s48 + SdSpacingV5.s12,
-                  color: colors.borderDefault,
-                ),
+                separatorBuilder: (_, _) {
+                  return const SDDivider();
+                },
                 itemBuilder: (context, i) {
                   final conversation = state.conversations[i];
                   return _ConversationRow(
@@ -108,7 +111,7 @@ class _ConversationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
     final unread = conversation.unreadCount > 0;
     final name = conversation.isSupport
@@ -120,13 +123,13 @@ class _ConversationRow extends StatelessWidget {
       onTap: () => context.push(ChatRoutes.threadLocation(conversation.peerId)),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: SdSpacingV5.s16,
-          vertical: SdSpacingV5.s12,
+          horizontal: SDDimension.gutter,
+          vertical: SDSpacingConstant.h12,
         ),
         child: Row(
           children: [
             ChatPeerAvatar(seller: conversation.isSupport ? null : seller),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,24 +146,22 @@ class _ConversationRow extends StatelessWidget {
                                 name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: SdTextStyleV5.body14()
-                                    .wSemiBold()
-                                    .wColor(colors.textDefault),
+                                style: SDTextStyle.bodyStrong(colors),
                               ),
                             ),
                             if (official) ...[
-                              SdHorizontalSpacingV5(value: SdSpacingV5.s4),
+                              SizedBox(width: SDSpacingConstant.w4),
                               Semantics(
                                 label: loc.chat_official,
-                                child: SdIconV5(
-                                  iconData: Icons.verified_rounded,
-                                  iconSize: SdSpacingV5.s16,
+                                child: SDIcon(
+                                  Icons.verified_rounded,
+                                  size: SDIconSize.small,
                                   color: colors.primary,
                                 ),
                               ),
                             ],
                             if (conversation.isSupport) ...[
-                              SdHorizontalSpacingV5(value: SdSpacingV5.s6),
+                              SizedBox(width: SDSpacingConstant.w6),
                               TagChip(
                                 label: loc.chat_support_tag,
                                 color: colors.primary,
@@ -169,16 +170,16 @@ class _ConversationRow extends StatelessWidget {
                           ],
                         ),
                       ),
-                      SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+                      SizedBox(width: SDSpacingConstant.w8),
                       Text(
                         _when(context, conversation.updatedAt),
-                        style: SdTextStyleV5.body12().wColor(
-                          unread ? colors.primary : colors.textSubTitle,
+                        style: SDTextStyle.caption(colors).copyWith(
+                          color: unread ? colors.primary : colors.muted,
                         ),
                       ),
                     ],
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s4),
+                  SizedBox(height: SDSpacingConstant.h4),
                   Row(
                     children: [
                       Expanded(
@@ -188,22 +189,16 @@ class _ConversationRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style:
                               (unread
-                                      ? SdTextStyleV5.body14().wSemiBold()
-                                      : SdTextStyleV5.body14())
-                                  .wColor(
-                                    unread
-                                        ? colors.textDefault
-                                        : colors.textSubTitle,
+                                      ? SDTextStyle.bodyStrong(colors)
+                                      : SDTextStyle.body(colors))
+                                  .copyWith(
+                                    color: unread ? colors.ink : colors.muted,
                                   ),
                         ),
                       ),
                       if (unread) ...[
-                        SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-                        SdBadgeV5(
-                          count: conversation.unreadCount,
-                          size: SdSpacingV5.s18,
-                          badgeColor: colors.sale,
-                        ),
+                        SizedBox(width: SDSpacingConstant.w8),
+                        SDCountBadge(count: conversation.unreadCount),
                       ],
                     ],
                   ),

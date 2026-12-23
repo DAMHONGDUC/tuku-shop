@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/notification/domain/domain.dart';
@@ -73,21 +73,23 @@ class _NotificationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Scaffold(
-      backgroundColor: colors.pageDefault,
+      backgroundColor: colors.background,
       appBar: AppTopBar(title: context.loc.notifications_title, large: true),
       body: BlocBuilder<NotificationsController, NotificationsState>(
-        builder: (context, state) => switch (state) {
-          NotificationsLoadedState() => _Body(state: state),
-          NotificationsErrorState() => Padding(
-            padding: EdgeInsets.all(SdSpacingV5.s16),
-            child: SectionError(
-              onRetry: context.read<NotificationsController>().getData,
+        builder: (context, state) {
+          return switch (state) {
+            NotificationsLoadedState() => _Body(state: state),
+            NotificationsErrorState() => Padding(
+              padding: EdgeInsets.all(SDSpacingConstant.r16),
+              child: SectionError(
+                onRetry: context.read<NotificationsController>().getData,
+              ),
             ),
-          ),
-          _ => const NotificationsSkeleton(),
+            _ => const NotificationsSkeleton(),
+          };
         },
       ),
     );
@@ -112,11 +114,12 @@ class _Body extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(child: _Filters(selected: state.filter)),
           if (items.isEmpty)
-            SliverFillCenter(
-              child: EmptyState(
+            SDEmptyFill(
+              empty: SDEmptyState(
+                kind: SDEmptyKind.page,
                 icon: Icons.notifications_none_rounded,
                 title: context.loc.notifications_empty_title,
-                message: context.loc.notifications_empty_message,
+                body: context.loc.notifications_empty_message,
               ),
             ),
           if (fresh.isNotEmpty) ...[
@@ -130,7 +133,7 @@ class _Body extends StatelessWidget {
           // An empty state fills the rest instead, so it stays centred.
           if (items.isNotEmpty)
             SliverToBoxAdapter(
-              child: SizedBox(height: FloatingBottomNav.contentInset(context)),
+              child: SizedBox(height: SDDimension.navClearance(context)),
             ),
         ],
       ),
@@ -156,22 +159,22 @@ class _Filters extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.fromLTRB(
-        SdSpacingV5.s16,
-        SdSpacingV5.s8,
-        SdSpacingV5.s16,
-        SdSpacingV5.s4,
+        SDDimension.gutter,
+        SDSpacingConstant.h8,
+        SDDimension.gutter,
+        SDSpacingConstant.h4,
       ),
       child: Row(
         children: [
           for (final entry in labels.entries) ...[
-            AppChip(
+            SDChoiceChip(
               label: entry.value,
               selected: entry.key == selected,
               onTap: () => context.read<NotificationsController>().selectFilter(
                 entry.key,
               ),
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+            SizedBox(width: SDSpacingConstant.w8),
           ],
         ],
       ),
@@ -188,19 +191,12 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
-        SdSpacingV5.s16,
-        SdSpacingV5.s16,
-        SdSpacingV5.s16,
-        SdSpacingV5.s8,
+        SDDimension.gutter,
+        SDSpacingConstant.h16,
+        SDDimension.gutter,
+        SDSpacingConstant.h8,
       ),
-      sliver: SliverToBoxAdapter(
-        child: Text(
-          title,
-          style: SdTextStyleV5.heading16().wColor(
-            context.colorTheme.textDefault,
-          ),
-        ),
-      ),
+      sliver: SliverToBoxAdapter(child: SDSectionHeader(title)),
     );
   }
 }
@@ -213,10 +209,12 @@ class _List extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+      padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
       sliver: SliverList.separated(
         itemCount: items.length,
-        separatorBuilder: (_, _) => SdVerticalSpacingV5(value: SdSpacingV5.s8),
+        separatorBuilder: (_, _) {
+          return SizedBox(height: SDSpacingConstant.h8);
+        },
         itemBuilder: (context, index) {
           final item = items[index];
           return NotificationCard(

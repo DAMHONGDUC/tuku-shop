@@ -1,4 +1,5 @@
 import 'package:tuku_shop/src/core/navigation/extra_codec_config.dart';
+import 'package:tuku_shop/src/core/navigation/notice_observer.dart';
 import 'package:tuku_shop/src/features/bottom_tab/bottom_tab_stack.dart';
 import 'package:tuku_shop/src/features/address/presentation/address_book/config/address_stack.dart';
 import 'package:tuku_shop/src/features/auth/presentation/login/config/login_stack.dart';
@@ -11,7 +12,7 @@ import 'package:tuku_shop/src/features/splash/config/splash_stack.dart';
 import 'package:tuku_shop/src/features/chat/presentation/chat_thread/config/chat_thread_stack.dart';
 import 'package:tuku_shop/src/features/tutorial/config/tutorial_stack.dart';
 import 'package:tuku_shop/src/features/wishlist/presentation/wishlist/config/wishlist_stack.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 final GlobalKey<NavigatorState> kRootNavigatorKey = GlobalKey<NavigatorState>(
@@ -30,7 +31,7 @@ final GlobalKey<NavigatorState> kProfileTabNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'profileTabNav');
 
 final GoRouter kAppRouter = GoRouter(
-  observers: [],
+  observers: <NavigatorObserver>[NoticeObserver()],
   navigatorKey: kRootNavigatorKey,
   initialLocation: SplashRoutes.splash.path,
   debugLogDiagnostics: true,

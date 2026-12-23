@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
-/// Height of a [ProductTile] at [width]: the 4:5 photo plus its three text
+/// Height of a [ProductTile] at [width]: the 4:5 photo plus its four text
 /// lines.
 double productTileExtent(double width) =>
-    width / UIConstants.productImageAspect + 86;
+    width / UIConstants.productImageAspect + SDSpacingConstant.h24 * 4;
 
 /// A two-column, non-scrolling grid of product tiles for use inside a parent
 /// scroll view.
@@ -23,7 +23,7 @@ class ProductGrid extends StatelessWidget {
   /// Skeleton tiles appended while the next page loads.
   final int trailingSkeletons;
 
-  static const double spacing = SdSpacingV5.s12;
+  static double get spacing => SDSpacingConstant.r12;
 
   @override
   Widget build(BuildContext context) {
@@ -42,12 +42,14 @@ class ProductGrid extends StatelessWidget {
           ),
           itemCount: itemCount + trailingSkeletons,
           // Tiles fade up as they land; the stagger restarts per page.
-          itemBuilder: (context, index) => index < itemCount
-              ? FadeSlideIn(
-                  index: index % 10,
-                  child: itemBuilder(context, index),
-                )
-              : const ProductTileSkeleton(),
+          itemBuilder: (context, index) {
+            return index < itemCount
+                ? FadeSlideIn(
+                    index: index % 10,
+                    child: itemBuilder(context, index),
+                  )
+                : const ProductTileSkeleton();
+          },
         );
       },
     );

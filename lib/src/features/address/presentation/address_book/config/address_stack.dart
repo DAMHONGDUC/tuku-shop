@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/address/domain/domain.dart';
 import 'package:tuku_shop/src/features/address/presentation/address_form/address_form_screen.dart';
@@ -9,7 +8,7 @@ import '../address_book_screen.dart';
 
 class AddressStack {
   static final List<GoRoute> routes = [
-    SdGoRouteV5(
+    AppGoRoute(
       path: AddressRoutes.addresses.path,
       name: AddressRoutes.addresses.name,
       parentNavigatorKey: kRootNavigatorKey,
@@ -21,7 +20,7 @@ class AddressStack {
         );
       },
       routes: [
-        SdGoRouteV5(
+        AppGoRoute(
           path: AddressRoutes.addressForm.path,
           name: AddressRoutes.addressForm.name,
           parentNavigatorKey: kRootNavigatorKey,

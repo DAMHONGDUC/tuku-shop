@@ -21,6 +21,8 @@
     "login_error_unknown": "Đã có lỗi xảy ra. Vui lòng thử lại",
     "logout_failed": "Không thể đăng xuất. Vui lòng thử lại",
     "common_retry": "Thử lại",
+    "common_play": "Phát",
+    "common_pause": "Tạm dừng",
     "common_load_failed": "Không tải được. Kiểm tra kết nối rồi thử lại.",
     "common_see_all": "Xem tất cả",
     "common_items_count": "{count} sản phẩm",

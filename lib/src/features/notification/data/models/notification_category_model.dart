@@ -1,5 +1,5 @@
 import 'package:tuku_shop/src/core/core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NotificationCategoryModel {
   final String? name;

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/auth/domain/domain.dart';
@@ -26,49 +26,55 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
 
     return BlocConsumer<EditProfileController, EditProfileState>(
       listener: (context, state) {
         if (state.saved != null) context.pop(state.saved);
         if (state.saveFailed) {
-          AppToast.of(
-            context,
-          ).show(loc.address_save_failed, type: AppToastType.error);
+          SDNotice(
+            message: loc.address_save_failed,
+            kind: SDNoticeKind.error,
+          ).show(context);
         }
       },
-      builder: (context, state) => SdKeyboardDismisserV5(
-        child: Scaffold(
-          backgroundColor: colors.pageDefault,
-          appBar: AppTopBar(title: loc.profile_edit, showCart: false),
-          body: switch (state.status) {
-            EditProfileStatus.loading => ListView(
-              padding: EdgeInsets.all(SdSpacingV5.s16),
-              children: [
-                for (var i = 0; i < 3; i++) ...[
-                  const SkeletonBox(
-                    height: SdSpacingV5.s56,
-                    radius: SdSpacingV5.s12,
-                  ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s12),
+      builder: (context, state) {
+        return SDKeyboardDismiss(
+          child: Scaffold(
+            backgroundColor: colors.background,
+            appBar: AppTopBar(title: loc.profile_edit, showCart: false),
+            body: switch (state.status) {
+              EditProfileStatus.loading => ListView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: SDDimension.gutter,
+                  vertical: SDSpacingConstant.h16,
+                ),
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    SDSkeleton(
+                      height: SDSpacingConstant.h56,
+                      radius: SDSpacingConstant.r12,
+                    ),
+                    SizedBox(height: SDSpacingConstant.h12),
+                  ],
                 ],
-              ],
-            ),
-            EditProfileStatus.error => Padding(
-              padding: EdgeInsets.all(SdSpacingV5.s16),
-              child: SectionError(
-                onRetry: context.read<EditProfileController>().load,
               ),
-            ),
-            EditProfileStatus.loaded => _Form(
-              key: ValueKey(state.user!.id),
-              user: state.user!,
-              state: state,
-            ),
-          },
-        ),
-      ),
+              EditProfileStatus.error => Padding(
+                padding: EdgeInsets.all(SDSpacingConstant.r16),
+                child: SectionError(
+                  onRetry: context.read<EditProfileController>().load,
+                ),
+              ),
+              EditProfileStatus.loaded => _Form(
+                key: ValueKey(state.user!.id),
+                user: state.user!,
+                state: state,
+              ),
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -98,62 +104,49 @@ class _FormState extends State<_Form> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
     final loc = context.loc;
-
-    InputDecoration decoration(String label, String? error) => InputDecoration(
-      labelText: label,
-      errorText: error,
-      filled: true,
-      fillColor: colors.cardDefault,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(SdSpacingV5.s12),
-      ),
-    );
 
     final state = widget.state;
 
     return ListView(
-      padding: EdgeInsets.all(SdSpacingV5.s16),
+      padding: EdgeInsets.symmetric(
+        horizontal: SDDimension.gutter,
+        vertical: SDSpacingConstant.h16,
+      ),
       children: [
-        TextField(
+        SDTextField(
           controller: _name,
-          style: SdTextStyleV5.body14().wColor(colors.textDefault),
-          decoration: decoration(
-            loc.address_full_name,
-            state.invalidField == 'full_name'
-                ? loc.address_field_invalid
-                : null,
-          ),
+          label: loc.address_full_name,
+          errorText: state.invalidField == 'full_name'
+              ? loc.address_field_invalid
+              : null,
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
-        TextField(
+        SizedBox(height: SDSpacingConstant.h12),
+        SDTextField(
           controller: _phone,
+          label: loc.address_phone,
+          errorText: state.invalidField == 'phone'
+              ? loc.address_field_invalid
+              : null,
           keyboardType: TextInputType.phone,
-          style: SdTextStyleV5.body14().wColor(colors.textDefault),
-          decoration: decoration(
-            loc.address_phone,
-            state.invalidField == 'phone' ? loc.address_field_invalid : null,
-          ),
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
-        TextField(
-          enabled: false,
+        SizedBox(height: SDSpacingConstant.h12),
+        SDTextField(
           controller: _email,
-          style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
-          decoration: decoration(loc.login_email_label, null),
+          label: loc.login_email_label,
+          enabled: false,
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s24),
-        AppButton(
+        SizedBox(height: SDSpacingConstant.h24),
+        SDButton(
           label: loc.profile_save,
-          isLoading: state.isSaving,
-          onTap: () {
+          onPressed: () {
             FocusScope.of(context).unfocus();
             context.read<EditProfileController>().save(
               fullName: _name.text,
               phone: _phone.text,
             );
           },
+          busy: state.isSaving,
         ),
       ],
     );

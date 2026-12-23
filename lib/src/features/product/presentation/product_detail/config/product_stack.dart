@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/presentation/category_products/category_products_args.dart';
 import 'package:tuku_shop/src/features/product/presentation/category_products/category_products_screen.dart';
@@ -12,7 +11,7 @@ import '../product_detail_screen.dart';
 
 class ProductStack {
   static final List<GoRoute> routes = [
-    SdGoRouteV5(
+    AppGoRoute(
       path: ProductRoutes.productDetail.path,
       name: ProductRoutes.productDetail.name,
       parentNavigatorKey: kRootNavigatorKey,
@@ -23,7 +22,7 @@ class ProductStack {
         return ProductDetailScreen(args: args);
       },
     ),
-    SdGoRouteV5(
+    AppGoRoute(
       path: ProductRoutes.productReviews.path,
       name: ProductRoutes.productReviews.name,
       parentNavigatorKey: kRootNavigatorKey,
@@ -33,7 +32,7 @@ class ProductStack {
         );
       },
     ),
-    SdGoRouteV5(
+    AppGoRoute(
       path: ShopRoutes.shop.path,
       name: ShopRoutes.shop.name,
       parentNavigatorKey: kRootNavigatorKey,
@@ -43,7 +42,7 @@ class ProductStack {
         );
       },
     ),
-    SdGoRouteV5(
+    AppGoRoute(
       path: ProductRoutes.productList.path,
       name: ProductRoutes.productList.name,
       parentNavigatorKey: kRootNavigatorKey,

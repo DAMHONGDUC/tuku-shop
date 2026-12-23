@@ -1,7 +1,7 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class WishlistRoutes {
-  static const SdRouterV5 wishlist = SdRouterV5(
+  static const AppRoute wishlist = AppRoute(
     name: 'wishlist',
     path: '/wishlist',
     fullPath: '/wishlist',

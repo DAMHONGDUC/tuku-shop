@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// A bundled photo that fades in over a tinted placeholder, so a card is
@@ -22,7 +22,7 @@ class CatalogImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = ColoredBox(color: context.colorTheme.cardOnSurface);
+    final placeholder = ColoredBox(color: context.palette.chip);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
@@ -47,12 +47,15 @@ class CatalogImage extends StatelessWidget {
                   child: child,
                 );
               },
-              errorBuilder: (context, error, stackTrace) => Center(
-                child: SdIconV5(
-                  iconData: Icons.image_not_supported_outlined,
-                  color: context.colorTheme.iconSecondary,
-                ),
-              ),
+              errorBuilder: (context, error, stackTrace) {
+                return Center(
+                  child: SDIcon(
+                    Icons.image_not_supported_outlined,
+                    size: SDIconSize.large,
+                    color: context.palette.muted,
+                  ),
+                );
+              },
             ),
           ],
         ),

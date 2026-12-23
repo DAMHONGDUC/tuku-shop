@@ -1,4 +1,6 @@
 // Config
+export 'navigation/app_go_route.dart';
+export 'navigation/app_route.dart';
 export 'navigation/router_config.dart';
 export 'navigation/routes/routes.dart';
 

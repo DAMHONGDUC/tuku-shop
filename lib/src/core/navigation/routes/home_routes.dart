@@ -1,13 +1,13 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class HomeRoutes {
-  static const SdRouterV5 home = SdRouterV5(
+  static const AppRoute home = AppRoute(
     name: 'home',
     path: '/home',
     fullPath: '/home',
   );
 
-  static final SdRouterV5 search = SdRouterV5(
+  static final AppRoute search = AppRoute(
     name: 'search',
     path: 'search',
     fullPath: '${home.fullPath}/search',

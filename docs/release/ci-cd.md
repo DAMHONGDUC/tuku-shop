@@ -4,7 +4,7 @@
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| [ci.yml](../../.github/workflows/ci.yml) | Push / PR to `main` | `melos bootstrap` → `melos run analyze` → `melos run test` (no secrets) |
+| [ci.yml](../../.github/workflows/ci.yml) | Push / PR to `main` | Analyze and test, from the workflow script-tools shares (no secrets) |
 | [deploy.yml](../../.github/workflows/deploy.yml) | Manual (`workflow_dispatch`) | Restore signing/config files from secrets → Fastlane → Firebase App Distribution |
 
 | Job | Status |
@@ -21,7 +21,7 @@
 | `ANDROID_KEY_PASSWORD` | Android | `keyPassword` from `android/key.properties` |
 | `ANDROID_KEY_ALIAS` | Android | `keyAlias` from `android/key.properties` |
 | `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` | Both | base64 of a service account JSON with "Firebase App Distribution Admin" role |
-| `ENV_DART_DEFINE_JSON_BASE64` | Both, optional | `base64 env/dev.json`, passed as `--dart-define-from-file` |
+| `ENV_DART_DEFINE_JSON_BASE64` | Both, optional | `base64 env_assets/dev/env.json`, passed as `--dart-define-from-file` |
 | `APPLE_TEAM_ID` | iOS | Apple Developer Team ID |
 | `APPLE_PROVISIONING_PROFILE_NAME` | iOS | Ad-hoc provisioning profile name (for `app.dd.tuku.shop`) |
 | `APPLE_PROVISIONING_PROFILE_BASE64` | iOS | `base64` of the `.mobileprovision` file |

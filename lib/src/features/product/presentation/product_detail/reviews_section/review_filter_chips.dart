@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
 
@@ -55,7 +55,7 @@ class ReviewFilterChips extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) SdVerticalSpacingV5(value: SdSpacingV5.s8),
+              if (i > 0) SizedBox(height: SDSpacingConstant.h8),
               rows[i],
             ],
           ],
@@ -85,10 +85,10 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return SizedBox(
-      height: SdSpacingV5.s36,
+      height: SDDimension.touchTarget,
       child: Row(
         children: [
           SizedBox(
@@ -97,26 +97,29 @@ class _Row extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
+              style: SDTextStyle.caption(colors),
             ),
           ),
           Expanded(
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: options.length + 1,
-              separatorBuilder: (_, _) =>
-                  SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-              itemBuilder: (context, i) => i == 0
-                  ? AppChip(
-                      label: context.loc.review_filter_all,
-                      selected: selected == null,
-                      onTap: onAll,
-                    )
-                  : AppChip(
-                      label: options[i - 1],
-                      selected: selected == options[i - 1],
-                      onTap: () => onPick(options[i - 1]),
-                    ),
+              separatorBuilder: (_, _) {
+                return SizedBox(width: SDSpacingConstant.w8);
+              },
+              itemBuilder: (context, i) {
+                return i == 0
+                    ? SDChoiceChip(
+                        label: context.loc.review_filter_all,
+                        selected: selected == null,
+                        onTap: onAll,
+                      )
+                    : SDChoiceChip(
+                        label: options[i - 1],
+                        selected: selected == options[i - 1],
+                        onTap: () => onPick(options[i - 1]),
+                      );
+              },
             ),
           ),
         ],
