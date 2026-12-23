@@ -14,19 +14,21 @@ jobs:
         with:
           submodules: recursive
 
+      # `.fvmrc` is the one place the version is written.
+      - name: Read the pinned Flutter version
+        id: sdk
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.44.5"
+          flutter-version: ${{ steps.sdk.outputs.version }}
           channel: "stable"
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Bootstrap workspace (melos)
-        run: dart run melos bootstrap
-
       - name: Analyze
-        run: dart run melos run analyze
+        run: flutter analyze lib test
 
       - name: Run tests
-        run: dart run melos run test
+        run: flutter test
