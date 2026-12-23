@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
 import 'package:tuku_shop/src/features/product/presentation/product_detail/variant_section/variant_section.dart';
@@ -30,17 +30,9 @@ class AddToCartSheet extends StatefulWidget {
     required ProductEntity product,
     required bool buyNow,
   }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: context.colorTheme.surfaceDefault,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(UIConstants.sheetRadius),
-        ),
-      ),
-      builder: (_) => MultiBlocProvider(
+    return showSDSheet<void>(
+      context,
+      sheet: MultiBlocProvider(
         providers: [
           BlocProvider.value(value: context.read<VariantSelectionController>()),
           BlocProvider.value(value: context.read<AddToCartController>()),
@@ -86,40 +78,23 @@ class _AddToCartSheetState extends State<AddToCartSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return BlocListener<AddToCartController, AddToCartState>(
       listenWhen: (a, b) => b.status == AddToCartStatus.added,
       listener: (context, state) => _onAdded(state),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            SdSpacingV5.s16,
-            SdSpacingV5.s12,
-            SdSpacingV5.s16,
-            BottomActionBar.bottomGap(context),
-          ),
-          child: BlocBuilder<VariantSelectionController, VariantSelectionState>(
-            builder: (context, selection) {
-              final selectedImage = _imageFor(selection.colorName);
-              final stock = selection.stock;
+      child: SDSheet(
+        closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
+        child: BlocBuilder<VariantSelectionController, VariantSelectionState>(
+          builder: (context, selection) {
+            final selectedImage = _imageFor(selection.colorName);
+            final stock = selection.stock;
 
-              return Column(
+            return SingleChildScrollView(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Center(
-                    child: Container(
-                      width: SdSpacingV5.s40,
-                      height: SdSpacingV5.s4,
-                      decoration: BoxDecoration(
-                        color: colors.borderDefault,
-                        borderRadius: BorderRadius.circular(SdSpacingV5.s4),
-                      ),
-                    ),
-                  ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
                   Row(
                     children: [
                       CatalogImage(
@@ -129,23 +104,21 @@ class _AddToCartSheetState extends State<AddToCartSheet> {
                         height: 90,
                         borderRadius: UIConstants.imageRadius,
                       ),
-                      SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+                      SizedBox(width: SDSpacingConstant.w12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               product.name,
-                              style: SdTextStyleV5.heading16().wColor(
-                                colors.textDefault,
-                              ),
+                              style: SDTextStyle.bodyStrong(colors),
                             ),
-                            SdVerticalSpacingV5(value: SdSpacingV5.s4),
+                            SizedBox(height: SDSpacingConstant.h4),
                             PriceText(
                               price: product.price,
                               originalPrice: product.originalPrice,
                             ),
-                            SdVerticalSpacingV5(value: SdSpacingV5.s4),
+                            SizedBox(height: SDSpacingConstant.h4),
                             Text(
                               stock == null
                                   ? (product.secondOption ==
@@ -153,25 +126,23 @@ class _AddToCartSheetState extends State<AddToCartSheet> {
                                         ? context.loc.pdp_select_model
                                         : context.loc.pdp_select_size)
                                   : context.loc.sheet_in_stock(stock),
-                              style: SdTextStyleV5.body12().wColor(
-                                colors.textSubTitle,
-                              ),
+                              style: SDTextStyle.caption(colors),
                             ),
                           ],
                         ),
                       ),
+                      SizedBox(width: SDDimension.touchTarget),
                     ],
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
+                  SizedBox(height: SDSpacingConstant.h16),
                   VariantSection(product: product),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
+                  SizedBox(height: SDSpacingConstant.h16),
                   Row(
                     children: [
                       Text(
                         context.loc.sheet_quantity,
-                        style: SdTextStyleV5.body14().wColor(
-                          colors.textSubTitle,
-                        ),
+                        style: SDTextStyle.body(colors)
+                            .copyWith(color: colors.muted),
                       ),
                       const Spacer(),
                       QuantityStepper(
@@ -187,18 +158,17 @@ class _AddToCartSheetState extends State<AddToCartSheet> {
                       ),
                     ],
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s24),
+                  SizedBox(height: SDSpacingConstant.h24),
                   BlocBuilder<AddToCartController, AddToCartState>(
                     builder: (context, addState) {
                       final total = AppFormat.price(
                         product.price * selection.quantity,
                       );
-                      return AppButton(
+                      return SDButton(
                         label: buyNow
                             ? context.loc.sheet_buy_now(total)
                             : context.loc.sheet_add_to_cart(total),
-                        isLoading: addState.status == AddToCartStatus.adding,
-                        onTap: selection.canAddToCart
+                        onPressed: selection.canAddToCart
                             ? () => context.read<AddToCartController>().add(
                                 product: product,
                                 colorName: selection.colorName!,
@@ -207,13 +177,14 @@ class _AddToCartSheetState extends State<AddToCartSheet> {
                                 buyNow: buyNow,
                               )
                             : null,
+                        busy: addState.status == AddToCartStatus.adding,
                       );
                     },
                   ),
                 ],
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
