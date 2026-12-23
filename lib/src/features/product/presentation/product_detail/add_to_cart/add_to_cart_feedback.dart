@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 import 'add_to_cart_controller.dart';
@@ -14,19 +15,20 @@ class AddToCartFeedback extends StatelessWidget {
   final Widget child;
 
   static void _onAddToCart(BuildContext context, AddToCartState state) {
-    final toast = AppToast.of(context);
     switch (state.status) {
       case AddToCartStatus.added when state.buyNow:
         context.push(CheckoutRoutes.checkoutLocation(lineIds: [state.lineId!]));
       case AddToCartStatus.added:
-        toast.show(
-          context.loc.pdp_added_to_cart,
-          type: AppToastType.success,
+        SDNotice(
+          message: context.loc.pdp_added_to_cart,
           actionLabel: context.loc.pdp_view_cart,
           onAction: () => context.push(CartRoutes.cart.fullPath),
-        );
+        ).show(context);
       case AddToCartStatus.failed:
-        toast.show(context.loc.pdp_add_failed, type: AppToastType.error);
+        SDNotice(
+          message: context.loc.pdp_add_failed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       default:
         break;
     }
