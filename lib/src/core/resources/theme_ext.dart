@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
-import 'custom_theme_ext/app_color_theme_ext.dart';
-import 'custom_theme_ext/app_text_theme_ext.dart';
+import 'app_palette.dart';
 
+/// The app's short name for its colours.
 extension ThemeExt on BuildContext {
-  AppColorThemeExt get colorTheme =>
-      Theme.of(this).extension<AppColorThemeExt>()!;
-
-  AppTextThemeExt get textTheme => Theme.of(this).extension<AppTextThemeExt>()!;
+  AppPalette get palette => sdTheme as AppPalette;
 }

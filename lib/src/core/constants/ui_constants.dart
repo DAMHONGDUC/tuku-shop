@@ -1,9 +1,9 @@
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 
 class UIConstants {
   // banner
   static const bannerHeight = 200.0;
-  static const bannerBorderRadius = SdSpacingV5.s16;
+  static double get bannerBorderRadius => SDSpacingConstant.r16;
   static const bannerTagWidth = 80.0;
   static const bannerAutoPlayInterval = Duration(seconds: 3);
 
@@ -19,14 +19,11 @@ class UIConstants {
   static const navSlow = Duration(milliseconds: 600);
 
   // cards
-  static const cardRadius = SdSpacingV5.s16;
-  static const imageRadius = SdSpacingV5.s12;
-  static const sheetRadius = SdSpacingV5.s24;
+  static double get cardRadius => SDSpacingConstant.r24;
+  static double get imageRadius => SDSpacingConstant.r12;
+  static double get sheetRadius => SDSpacingConstant.r24;
   static const productImageAspect = 4 / 5;
   static const productStripCardWidth = 156.0;
-
-  // touch
-  static const minTapTarget = SdSpacingV5.s44;
 
   // lists
   static const pageSize = 10;
