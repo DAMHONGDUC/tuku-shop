@@ -1,9 +1,9 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:tuku_shop/src/core/core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 
 import 'banner_carousel_controller.dart';
 
@@ -41,9 +41,7 @@ class _BannerCarouselSectionState extends State<BannerCarouselSection> {
             children: [
               CarouselSlider(
                 items: state.banners.map((banner) {
-                  final contentColor = SdColorHelperV5.getColorFromHex(
-                    banner.contentColor,
-                  );
+                  final contentColor = AppFormat.color(banner.contentColor);
                   final darkText = contentColor.computeLuminance() < 0.5;
 
                   return GestureDetector(
@@ -67,18 +65,16 @@ class _BannerCarouselSectionState extends State<BannerCarouselSection> {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  (darkText
-                                          ? SdColorsV5.white
-                                          : SdColorsV5.black)
+                                  (darkText ? AppColors.white : AppColors.ink)
                                       .withValues(alpha: 0.55),
-                                  SdColorsV5.transparent,
+                                  Colors.transparent,
                                 ],
                                 stops: const [0, 0.75],
                               ),
                             ),
                           ),
                           Padding(
-                            padding: EdgeInsets.all(SdSpacingV5.s16),
+                            padding: EdgeInsets.all(SDSpacingConstant.r16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.end,
@@ -87,18 +83,16 @@ class _BannerCarouselSectionState extends State<BannerCarouselSection> {
                                   label: banner.tag,
                                   color: banner.tagType.color,
                                 ),
-                                SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                                SizedBox(height: SDSpacingConstant.h8),
                                 Text(
                                   banner.title,
-                                  style: SdTextStyleV5.heading24()
-                                      .wColor(contentColor)
-                                      .wDisplay(),
+                                  style: SDTextStyle.title(context.palette)
+                                      .copyWith(color: contentColor),
                                 ),
                                 Text(
                                   '${banner.subtitle} · ${banner.price}',
-                                  style: SdTextStyleV5.body12().wColor(
-                                    contentColor,
-                                  ),
+                                  style: SDTextStyle.caption(context.palette)
+                                      .copyWith(color: contentColor),
                                 ),
                               ],
                             ),
@@ -127,7 +121,7 @@ class _BannerCarouselSectionState extends State<BannerCarouselSection> {
                   },
                 ),
               ),
-              SdVerticalSpacingV5(),
+              const SDVerticalSpacing(),
               _BannerIndicator(
                 length: state.banners.length,
                 onTap: (index) => _controller.animateToPage(
@@ -136,8 +130,8 @@ class _BannerCarouselSectionState extends State<BannerCarouselSection> {
                   curve: Curves.easeInOut,
                 ),
                 colorBuilder: (index) => index == _current
-                    ? context.colorTheme.indicatorActive
-                    : context.colorTheme.indicatorBg,
+                    ? context.palette.primary
+                    : context.palette.track,
               ),
             ],
           );
@@ -164,9 +158,9 @@ class _BannerIndicator extends StatelessWidget {
         return GestureDetector(
           onTap: () => onTap?.call(index),
           child: Container(
-            width: SdSpacingV5.s6,
-            height: SdSpacingV5.s6,
-            margin: EdgeInsets.symmetric(horizontal: SdSpacingV5.s2),
+            width: SDSpacingConstant.w6,
+            height: SDSpacingConstant.h6,
+            margin: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w2),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: colorBuilder?.call(index),
@@ -185,14 +179,14 @@ class _BannerSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const SkeletonBox(
+        SDSkeleton(
           height: UIConstants.bannerHeight,
           radius: UIConstants.bannerBorderRadius,
         ),
-        SdVerticalSpacingV5(),
+        const SDVerticalSpacing(),
         _BannerIndicator(
           length: 8,
-          colorBuilder: (index) => context.colorTheme.indicatorBg,
+          colorBuilder: (index) => context.palette.track,
         ),
       ],
     );
