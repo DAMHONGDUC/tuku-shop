@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/seller/domain/domain.dart';
 
@@ -17,10 +17,6 @@ class ShopHeader extends StatelessWidget {
   /// Cover height under the status bar, toolbar included.
   static const double coverHeight = kToolbarHeight + 156;
 
-  static Color _parse(String hex) => Color(
-    int.tryParse('FF${hex.replaceFirst('#', '')}', radix: 16) ?? 0xFF504EB7,
-  );
-
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top + kToolbarHeight;
@@ -28,7 +24,9 @@ class ShopHeader extends StatelessWidget {
     return BlocBuilder<ShopHeaderController, ShopHeaderState>(
       builder: (context, state) {
         final seller = state.seller;
-        final base = seller == null ? AppColors.brand : _parse(seller.colorHex);
+        final base = seller == null
+            ? AppColors.brand
+            : AppFormat.color(seller.colorHex);
 
         return DecoratedBox(
           decoration: BoxDecoration(
@@ -40,22 +38,21 @@ class ShopHeader extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              SdSpacingV5.s16,
+              SDDimension.gutter,
               top,
-              SdSpacingV5.s16,
-              SdSpacingV5.s16,
+              SDDimension.gutter,
+              SDSpacingConstant.h16,
             ),
             child: switch (state.status) {
               ShopHeaderStatus.loading => const _Skeleton(),
               ShopHeaderStatus.error => Center(
-                child: TextButton.icon(
+                child: SDButton(
+                  label: context.loc.common_retry,
+                  icon: Icons.refresh_rounded,
+                  size: SDButtonSize.small,
+                  variant: SDButtonVariant.secondary,
                   onPressed: () =>
                       context.read<ShopHeaderController>().load(sellerId),
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: Text(context.loc.common_retry),
-                  style: TextButton.styleFrom(
-                    foregroundColor: SdColorsV5.white,
-                  ),
                 ),
               ),
               ShopHeaderStatus.loaded => _Content(
@@ -85,34 +82,35 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = context.loc;
-    const white = SdColorsV5.white;
+    const white = AppColors.white;
     final dim = white.withValues(alpha: 0.75);
 
-    Widget stat(String value, String label) => Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: SdTextStyleV5.body14().wSemiBold().copyWith(
-              color: white,
-              fontFeatures: const [FontFeature.tabularFigures()],
+    Widget stat(String value, String label) {
+      return Expanded(
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: SDTextStyle.amount(context.palette).copyWith(color: white),
             ),
-          ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: SdTextStyleV5.body10().wColor(dim),
-          ),
-        ],
-      ),
-    );
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: SDTextStyle.note(context.palette).copyWith(color: dim),
+            ),
+          ],
+        ),
+      );
+    }
 
-    Widget divider() => Container(
-      width: 1,
-      height: SdSpacingV5.s24,
-      color: white.withValues(alpha: 0.2),
-    );
+    Widget divider() {
+      return Container(
+        width: 1,
+        height: SDSpacingConstant.h24,
+        color: white.withValues(alpha: 0.2),
+      );
+    }
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
@@ -120,21 +118,22 @@ class _Content extends StatelessWidget {
         Row(
           children: [
             Container(
-              padding: EdgeInsets.all(SdSpacingV5.s2),
+              padding: EdgeInsets.all(SDSpacingConstant.r3),
               decoration: const BoxDecoration(
                 color: white,
                 shape: BoxShape.circle,
               ),
               child: CircleAvatar(
                 radius: 28,
-                backgroundColor: ShopHeader._parse(seller.colorHex),
+                backgroundColor: AppFormat.color(seller.colorHex),
                 child: Text(
                   seller.initials,
-                  style: SdTextStyleV5.heading18().wColor(white),
+                  style: SDTextStyle.title(context.palette)
+                      .copyWith(color: white),
                 ),
               ),
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,27 +142,29 @@ class _Content extends StatelessWidget {
                     seller.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: SdTextStyleV5.heading18().wColor(white).wDisplay(),
+                    style: SDTextStyle.title(context.palette)
+                        .copyWith(color: white),
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s4),
+                  SizedBox(height: SDSpacingConstant.h4),
                   Row(
                     children: [
                       if (seller.isOfficial) ...[
                         TagChip(label: loc.chat_official, color: white),
-                        SdHorizontalSpacingV5(value: SdSpacingV5.s6),
+                        SizedBox(width: SDSpacingConstant.w6),
                       ],
-                      SdIconV5(
-                        iconData: Icons.location_on_outlined,
-                        iconSize: SdSpacingV5.s14,
+                      SDIcon(
+                        Icons.location_on_outlined,
+                        size: SDIconSize.small,
                         color: dim,
                       ),
-                      SdHorizontalSpacingV5(value: SdSpacingV5.s2),
+                      SizedBox(width: SDSpacingConstant.w2),
                       Flexible(
                         child: Text(
                           seller.location,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: SdTextStyleV5.body12().wColor(dim),
+                          style: SDTextStyle.caption(context.palette)
+                              .copyWith(color: dim),
                         ),
                       ),
                     ],
@@ -171,7 +172,7 @@ class _Content extends StatelessWidget {
                 ],
               ),
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+            SizedBox(width: SDSpacingConstant.w8),
             Column(
               children: [
                 _HeaderButton(
@@ -185,7 +186,7 @@ class _Content extends StatelessWidget {
                   isLoading: isTogglingFollow,
                   onTap: context.read<ShopHeaderController>().toggleFollow,
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                SizedBox(height: SDSpacingConstant.h8),
                 _HeaderButton(
                   label: loc.pdp_chat,
                   icon: Icons.chat_bubble_outline_rounded,
@@ -196,7 +197,7 @@ class _Content extends StatelessWidget {
             ),
           ],
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s16),
+        SizedBox(height: SDSpacingConstant.h16),
         Row(
           children: [
             stat('★ ${seller.rating.toStringAsFixed(1)}', loc.filter_rating),
@@ -234,14 +235,14 @@ class _HeaderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const white = SdColorsV5.white;
+    const white = AppColors.white;
     final fg = filled ? AppColors.ink : white;
 
     return SizedBox(
-      width: 112,
-      height: SdSpacingV5.s32,
+      width: 104,
+      height: SDSpacingConstant.h32,
       child: Material(
-        color: filled ? white : SdColorsV5.transparent,
+        color: filled ? white : Colors.transparent,
         shape: StadiumBorder(
           side: BorderSide(color: white.withValues(alpha: filled ? 1 : 0.7)),
         ),
@@ -252,19 +253,17 @@ class _HeaderButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isLoading)
-                SizedBox.square(
-                  dimension: SdSpacingV5.s14,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: fg),
-                )
+                SDLoading(color: fg)
               else
-                SdIconV5(iconData: icon, iconSize: SdSpacingV5.s16, color: fg),
-              SdHorizontalSpacingV5(value: SdSpacingV5.s4),
+                SDIcon(icon, size: SDIconSize.small, color: fg),
+              SizedBox(width: SDSpacingConstant.w4),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: SdTextStyleV5.body12().wSemiBold().wColor(fg),
+                  style: SDTextStyle.captionStrong(context.palette)
+                      .copyWith(color: fg),
                 ),
               ),
             ],
@@ -280,32 +279,27 @@ class _Skeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shade = SdColorsV5.white.withValues(alpha: 0.2);
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         Row(
           children: [
-            SkeletonBox(width: 60, height: 60, radius: 30, color: shade),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+            SDSkeleton(width: 60, height: 60, radius: 30),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SkeletonBox(
-                    width: 160,
-                    height: SdSpacingV5.s18,
-                    color: shade,
-                  ),
-                  const SizedBox(height: SdSpacingV5.s8),
-                  SkeletonBox(width: 100, color: shade),
+                  SDSkeleton(width: 160, height: SDSpacingConstant.h20),
+                  SizedBox(height: SDSpacingConstant.h8),
+                  SDSkeleton(width: 100, height: SDSpacingConstant.h16),
                 ],
               ),
             ),
           ],
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s16),
-        SkeletonBox(height: SdSpacingV5.s32, color: shade),
+        SizedBox(height: SDSpacingConstant.h16),
+        SDSkeleton(height: SDSpacingConstant.h32),
       ],
     );
   }
