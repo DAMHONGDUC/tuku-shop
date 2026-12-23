@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
 import 'package:tuku_shop/src/features/product/presentation/category_products/sort_chips.dart';
@@ -49,17 +49,9 @@ class FilterSheet extends StatefulWidget {
     required ProductSort sort,
     List<FilterSection> sections = FilterSection.values,
   }) {
-    return showModalBottomSheet<(ProductFilters, ProductSort)>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: context.colorTheme.surfaceDefault,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(UIConstants.sheetRadius),
-        ),
-      ),
-      builder: (_) => BlocProvider.value(
+    return showSDSheet<(ProductFilters, ProductSort)>(
+      context,
+      sheet: BlocProvider.value(
         value: context.read<SearchFiltersController>(),
         child: FilterSheet(filters: filters, sort: sort, sections: sections),
       ),
@@ -130,91 +122,53 @@ class _FilterSheetState extends State<FilterSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
     final loc = context.loc;
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
     final body = BlocBuilder<SearchFiltersController, SearchFiltersState>(
-      builder: (context, state) => switch (state.status) {
-        SearchFiltersStatus.loading => ListView(
-          shrinkWrap: _single,
-          padding: EdgeInsets.all(SdSpacingV5.s16),
-          children: [
-            for (var i = 0; i < (_single ? 1 : 5); i++) ...[
-              const SkeletonBox(width: 120),
-              SdVerticalSpacingV5(value: SdSpacingV5.s12),
-              const SkeletonBox(height: SdSpacingV5.s36),
-              SdVerticalSpacingV5(value: SdSpacingV5.s24),
+      builder: (context, state) {
+        return switch (state.status) {
+          SearchFiltersStatus.loading => ListView(
+            shrinkWrap: _single,
+            padding: EdgeInsets.zero,
+            children: [
+              for (var i = 0; i < (_single ? 1 : 5); i++) ...[
+                SDSkeleton(width: 120, height: SDSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h12),
+                SDSkeleton(height: SDDimension.touchTarget),
+                SizedBox(height: SDSpacingConstant.h24),
+              ],
             ],
-          ],
-        ),
-        SearchFiltersStatus.error => Padding(
-          padding: EdgeInsets.all(SdSpacingV5.s16),
-          child: SectionError(
-            onRetry: context.read<SearchFiltersController>().load,
           ),
-        ),
-        SearchFiltersStatus.loaded => _options(state),
+          SearchFiltersStatus.error => Padding(
+            padding: EdgeInsets.all(SDSpacingConstant.r16),
+            child: SectionError(
+              onRetry: context.read<SearchFiltersController>().load,
+            ),
+          ),
+          SearchFiltersStatus.loaded => _options(state),
+        };
       },
     );
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
+    return SDSheet(
+      title: _single
+          ? FilterSheet.title(context, widget.sections.single)
+          : loc.filter_title,
+      closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
+      heightFactor: _single ? null : SDSheet.maxHeightFactor,
       child: Column(
         mainAxisSize: _single ? MainAxisSize.min : MainAxisSize.max,
-        children: [
-          SdVerticalSpacingV5(value: SdSpacingV5.s8),
-          Container(
-            width: SdSpacingV5.s36,
-            height: SdSpacingV5.s4,
-            decoration: BoxDecoration(
-              color: colors.borderDefault,
-              borderRadius: BorderRadius.circular(SdSpacingV5.s2),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              SdSpacingV5.s16,
-              SdSpacingV5.s4,
-              SdSpacingV5.s8,
-              0,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _single
-                        ? FilterSheet.title(context, widget.sections.single)
-                        : loc.filter_title,
-                    style: SdTextStyleV5.heading18()
-                        .wColor(colors.textDefault)
-                        .wDisplay(),
-                  ),
-                ),
-                AppIconButton(
-                  icon: Icons.close_rounded,
-                  label: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onTap: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-          ),
+        children: <Widget>[
           if (_single) Flexible(child: body) else Expanded(child: body),
-          BottomActionBar(
-            child: Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: loc.filter_reset,
-                    style: AppButtonStyle.soft,
-                    onTap: _reset,
-                  ),
-                ),
-                SdHorizontalSpacingV5(value: SdSpacingV5.s12),
-                Expanded(
-                  child: AppButton(label: loc.filter_apply, onTap: _apply),
-                ),
-              ],
-            ),
+          SDBottomActions(
+            inset: false,
+            actions: <Widget>[
+              SDButton(
+                label: loc.filter_reset,
+                onPressed: _reset,
+                variant: SDButtonVariant.secondary,
+              ),
+              SDButton(label: loc.filter_apply, onPressed: _apply),
+            ],
           ),
         ],
       ),
@@ -224,12 +178,7 @@ class _FilterSheetState extends State<FilterSheet> {
   Widget _options(SearchFiltersState state) {
     return ListView(
       shrinkWrap: _single,
-      padding: EdgeInsets.fromLTRB(
-        SdSpacingV5.s16,
-        SdSpacingV5.s8,
-        SdSpacingV5.s16,
-        _single ? SdSpacingV5.s8 : SdSpacingV5.s16,
-      ),
+      padding: EdgeInsets.zero,
       children: [
         for (final section in widget.sections) _section(section, state),
       ],
@@ -248,7 +197,7 @@ class _FilterSheetState extends State<FilterSheet> {
           title: title,
           child: _chips([
             for (final option in ProductSort.values)
-              AppChip(
+              SDChoiceChip(
                 label: SortChips.label(context, option),
                 selected: _sort == option,
                 onTap: () => setState(() => _sort = option),
@@ -259,13 +208,13 @@ class _FilterSheetState extends State<FilterSheet> {
         return _Group(
           title: title,
           child: _chips([
-            AppChip(
+            SDChoiceChip(
               label: loc.filter_all,
               selected: _categoryId == null,
               onTap: () => setState(() => _categoryId = null),
             ),
             for (final category in state.categories)
-              AppChip(
+              SDChoiceChip(
                 label: category.name,
                 selected: _categoryId == category.id,
                 onTap: () => setState(() => _categoryId = category.id),
@@ -298,13 +247,13 @@ class _FilterSheetState extends State<FilterSheet> {
         return _Group(
           title: title,
           child: _chips([
-            AppChip(
+            SDChoiceChip(
               label: loc.filter_any,
               selected: _minRating == null,
               onTap: () => setState(() => _minRating = null),
             ),
             for (final step in FilterSheet.ratingSteps)
-              AppChip(
+              SDChoiceChip(
                 label: loc.filter_rating_up(step.toStringAsFixed(1)),
                 selected: _minRating == step,
                 onTap: () => setState(() => _minRating = step),
@@ -316,7 +265,7 @@ class _FilterSheetState extends State<FilterSheet> {
           title: title,
           child: _chips([
             for (final size in facets.sizes)
-              AppChip(
+              SDChoiceChip(
                 label: size,
                 selected: _sizes.contains(size),
                 onTap: () => setState(
@@ -347,19 +296,25 @@ class _FilterSheetState extends State<FilterSheet> {
         return _Group(
           title: title,
           child: _chips([
-            AppChip(
+            SDChoiceChip(
               label: loc.filter_on_sale,
-              icon: Icons.local_offer_outlined,
               selected: _onSale,
+              leading: SDIcon(
+                Icons.local_offer_outlined,
+                size: SDIconSize.small,
+              ),
               onTap: () => setState(() => _onSale = !_onSale),
             ),
-            AppChip(
+            SDChoiceChip(
               label: loc.filter_in_stock,
-              icon: Icons.inventory_2_outlined,
               selected: _inStock,
+              leading: SDIcon(
+                Icons.inventory_2_outlined,
+                size: SDIconSize.small,
+              ),
               onTap: () => setState(() => _inStock = !_inStock),
             ),
-            AppChip(
+            SDChoiceChip(
               label: loc.filter_new,
               selected: _tag == ProductTag.newArrival,
               onTap: () => setState(
@@ -368,7 +323,7 @@ class _FilterSheetState extends State<FilterSheet> {
                     : ProductTag.newArrival,
               ),
             ),
-            AppChip(
+            SDChoiceChip(
               label: loc.filter_best_sellers,
               selected: _tag == ProductTag.bestSeller,
               onTap: () => setState(
@@ -382,11 +337,13 @@ class _FilterSheetState extends State<FilterSheet> {
     }
   }
 
-  Widget _chips(List<Widget> chips) => Wrap(
-    spacing: SdSpacingV5.s8,
-    runSpacing: SdSpacingV5.s8,
-    children: chips,
-  );
+  Widget _chips(List<Widget> chips) {
+    return Wrap(
+      spacing: SDSpacingConstant.w8,
+      runSpacing: SDSpacingConstant.h8,
+      children: chips,
+    );
+  }
 }
 
 class _Group extends StatelessWidget {
@@ -399,10 +356,10 @@ class _Group extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: SdSpacingV5.s24),
+      padding: EdgeInsets.only(bottom: SDSpacingConstant.h24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -412,20 +369,20 @@ class _Group extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title ?? '',
-                    style: SdTextStyleV5.heading16().wColor(colors.textDefault),
+                    style: SDTextStyle.bodyStrong(colors),
                   ),
                 ),
                 if (trailing != null)
                   Text(
                     trailing!,
-                    style: SdTextStyleV5.body14().copyWith(
+                    style: SDTextStyle.body(colors).copyWith(
                       color: colors.primary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontFeatures: SDTextStyle.tabular,
                     ),
                   ),
               ],
             ),
-            SdVerticalSpacingV5(value: SdSpacingV5.s12),
+            SizedBox(height: SDSpacingConstant.h12),
           ],
           child,
         ],
@@ -434,7 +391,7 @@ class _Group extends StatelessWidget {
   }
 }
 
-/// A color name with its swatch; selected like an [AppChip].
+/// A colour name with its swatch.
 class _ColorChip extends StatelessWidget {
   const _ColorChip({
     required this.color,
@@ -446,56 +403,19 @@ class _ColorChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  static Color _parse(String hex) {
-    final digits = hex.replaceFirst('#', '');
-    return Color(int.tryParse('FF$digits', radix: 16) ?? 0xFF9E9E9E);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-
-    return Semantics(
-      button: true,
-      selected: selected,
+    return SDChoiceChip(
       label: color.name,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: UIConstants.navFast,
-          padding: EdgeInsets.fromLTRB(
-            SdSpacingV5.s8,
-            SdSpacingV5.s6,
-            SdSpacingV5.s12,
-            SdSpacingV5.s6,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? colors.primarySoft : colors.surfaceDefault,
-            borderRadius: BorderRadius.circular(SdSpacingV5.s100),
-            border: Border.all(
-              color: selected ? colors.primary : colors.borderDefault,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: SdSpacingV5.s18,
-                height: SdSpacingV5.s18,
-                decoration: BoxDecoration(
-                  color: _parse(color.hex),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: colors.borderDefault),
-                ),
-              ),
-              SdHorizontalSpacingV5(value: SdSpacingV5.s6),
-              Text(
-                color.name,
-                style: SdTextStyleV5.body12().wColor(colors.textDefault),
-              ),
-            ],
-          ),
+      selected: selected,
+      onTap: onTap,
+      leading: Container(
+        width: SDSpacingConstant.r16,
+        height: SDSpacingConstant.r16,
+        decoration: BoxDecoration(
+          color: AppFormat.color(color.hex),
+          shape: BoxShape.circle,
+          border: Border.all(color: context.palette.line),
         ),
       ),
     );
