@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/category/presentation/categories_section/categories_section_controller.dart';
@@ -24,34 +24,35 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final controller = context.read<CategoriesController>();
-    const spacing = SdSpacingV5.s12;
+    final double spacing = SDSpacingConstant.r12;
 
     return Scaffold(
-      backgroundColor: colors.pageDefault,
+      backgroundColor: colors.background,
       appBar: AppTopBar(title: context.loc.categories_title, large: true),
       body: SafeArea(
         bottom: false,
-        child: RefreshWrapper(
+        child: SDRefreshIndicator(
           onRefresh: () async => controller.getData(),
           child: CustomScrollView(
             slivers: [
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
-                  SdSpacingV5.s16,
-                  SdSpacingV5.s8,
-                  SdSpacingV5.s16,
-                  FloatingBottomNav.contentInset(context),
+                  SDDimension.gutter,
+                  SDSpacingConstant.h8,
+                  SDDimension.gutter,
+                  SDDimension.navClearance(context),
                 ),
                 sliver: BlocBuilder<CategoriesController, CategoriesState>(
                   builder: (context, state) {
-                    const delegate = SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: spacing,
-                      crossAxisSpacing: spacing,
-                      mainAxisExtent: 112,
-                    );
+                    final SliverGridDelegate delegate =
+                        SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: spacing,
+                          crossAxisSpacing: spacing,
+                          mainAxisExtent: 112,
+                        );
                     if (state is CategoriesError) {
                       return SliverToBoxAdapter(
                         child: SectionError(onRetry: controller.getData),
@@ -61,17 +62,22 @@ class _View extends StatelessWidget {
                       return SliverGrid.builder(
                         gridDelegate: delegate,
                         itemCount: state.categories.length,
-                        itemBuilder: (context, index) =>
-                            CategoryGridCard(category: state.categories[index]),
+                        itemBuilder: (context, index) {
+                          return CategoryGridCard(
+                            category: state.categories[index],
+                          );
+                        },
                       );
                     }
                     return SliverGrid.builder(
                       gridDelegate: delegate,
                       itemCount: 8,
-                      itemBuilder: (_, _) => const SkeletonBox(
-                        height: 112,
-                        radius: UIConstants.cardRadius,
-                      ),
+                      itemBuilder: (_, _) {
+                        return SDSkeleton(
+                          height: 112,
+                          radius: UIConstants.cardRadius,
+                        );
+                      },
                     );
                   },
                 ),

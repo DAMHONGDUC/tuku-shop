@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/order/presentation/widgets/order_card.dart';
@@ -18,7 +18,7 @@ class MyOrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = OrderStatusExt.tabs;
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return DefaultTabController(
       length: tabs.length,
@@ -26,14 +26,14 @@ class MyOrdersScreen extends StatelessWidget {
           ? 0
           : tabs.indexOf(initialStatus!).clamp(0, tabs.length - 1),
       child: Scaffold(
-        backgroundColor: colors.pageDefault,
+        backgroundColor: colors.background,
         appBar: AppTopBar(
           title: context.loc.orders_title,
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            labelStyle: SdTextStyleV5.body14().wSemiBold(),
-            unselectedLabelStyle: SdTextStyleV5.body14(),
+            labelStyle: SDTextStyle.bodyStrong(colors),
+            unselectedLabelStyle: SDTextStyle.body(colors),
             tabs: [for (final s in tabs) Tab(text: s.label(context))],
           ),
         ),
@@ -75,10 +75,10 @@ class _OrdersTabState extends State<_OrdersTab>
       child: BlocBuilder<OrdersListController, OrdersListState>(
         builder: (context, state) {
           final padding = EdgeInsets.fromLTRB(
-            SdSpacingV5.s16,
-            SdSpacingV5.s16,
-            SdSpacingV5.s16,
-            MediaQuery.paddingOf(context).bottom + SdSpacingV5.s24,
+            SDDimension.gutter,
+            SDSpacingConstant.h16,
+            SDDimension.gutter,
+            MediaQuery.paddingOf(context).bottom + SDSpacingConstant.h24,
           );
           return switch (state.status) {
             OrdersListStatus.loading => ListView(
@@ -102,33 +102,37 @@ class _OrdersTabState extends State<_OrdersTab>
               children: [
                 Expanded(
                   child: Center(
-                    child: EmptyState(
+                    child: SDEmptyState(
+                      kind: SDEmptyKind.page,
                       icon: Icons.receipt_long_outlined,
                       title: context.loc.orders_empty_title,
-                      message: context.loc.orders_empty_message,
+                      body: context.loc.orders_empty_message,
                     ),
                   ),
                 ),
-                BottomActionBar(
-                  child: AppButton(
-                    label: context.loc.common_start_shopping,
-                    onTap: () => context.go(HomeRoutes.home.fullPath),
-                  ),
+                SDBottomActions(
+                  actions: <Widget>[
+                    SDButton(
+                      label: context.loc.common_start_shopping,
+                      onPressed: () => context.go(HomeRoutes.home.fullPath),
+                    ),
+                  ],
                 ),
               ],
             ),
             OrdersListStatus.loaded => LoadMoreListener(
               onLoadMore: _controller.loadMore,
-              child: RefreshWrapper(
+              child: SDRefreshIndicator(
                 onRefresh: () => _controller.load(widget.status, silent: true),
                 child: ListView.separated(
                   padding: padding,
                   itemCount: state.items.length + (state.isLoadingMore ? 1 : 0),
-                  separatorBuilder: (_, _) =>
-                      SdVerticalSpacingV5(value: SdSpacingV5.s12),
+                  separatorBuilder: (_, _) {
+                    return SizedBox(height: SDSpacingConstant.h12);
+                  },
                   itemBuilder: (context, index) {
                     if (index >= state.items.length) {
-                      return const SkeletonBox(
+                      return SDSkeleton(
                         height: 150,
                         radius: UIConstants.cardRadius,
                       );
