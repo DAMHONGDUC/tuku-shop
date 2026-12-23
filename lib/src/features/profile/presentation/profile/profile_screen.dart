@@ -1,12 +1,12 @@
-import 'package:adaptive_theme/adaptive_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/auth/domain/domain.dart';
 import 'package:tuku_shop/src/features/settings/presentation/locale_controller.dart';
+import 'package:tuku_shop/src/features/settings/presentation/theme_mode_controller.dart';
 
 import 'favorites_preview/favorites_preview_controller.dart';
 import 'profile_controller.dart';
@@ -35,61 +35,39 @@ class _View extends StatelessWidget {
 
   Future<void> _confirmReset(BuildContext context) async {
     final controller = context.read<ProfileController>();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.loc.profile_reset_title),
-        content: Text(context.loc.profile_reset_message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(context.loc.common_cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.loc.profile_reset_confirm),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) controller.resetDemoData();
+    final ok = await SDConfirmDialog(
+      title: context.loc.profile_reset_title,
+      body: context.loc.profile_reset_message,
+      confirmLabel: context.loc.profile_reset_confirm,
+      cancelLabel: context.loc.common_cancel,
+    ).show(context);
+    if (ok) controller.resetDemoData();
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
     final controller = context.read<ProfileController>();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.loc.profile_logout_title),
-        content: Text(context.loc.profile_logout_message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(context.loc.common_cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.loc.profile_logout),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) controller.logout();
+    final ok = await SDConfirmDialog(
+      title: context.loc.profile_logout_title,
+      body: context.loc.profile_logout_message,
+      confirmLabel: context.loc.profile_logout,
+      cancelLabel: context.loc.common_cancel,
+    ).show(context);
+    if (ok) controller.logout();
   }
 
   Future<void> _pickTheme(BuildContext context) async {
-    final theme = AdaptiveTheme.of(context);
-    final mode = await _pick<AdaptiveThemeMode>(
+    final ThemeModeController controller = context.read<ThemeModeController>();
+    final mode = await _pick<ThemeMode>(
       context,
       title: context.loc.profile_theme,
-      current: theme.mode,
+      current: controller.state,
       options: {
-        AdaptiveThemeMode.system: context.loc.profile_theme_system,
-        AdaptiveThemeMode.light: context.loc.profile_theme_light,
-        AdaptiveThemeMode.dark: context.loc.profile_theme_dark,
+        ThemeMode.system: context.loc.profile_theme_system,
+        ThemeMode.light: context.loc.profile_theme_light,
+        ThemeMode.dark: context.loc.profile_theme_dark,
       },
     );
-    if (mode != null) theme.setThemeMode(mode);
+    if (mode != null) controller.select(mode);
   }
 
   Future<void> _pickLanguage(BuildContext context) async {
@@ -114,59 +92,22 @@ class _View extends StatelessWidget {
     required T current,
     required Map<T, String> options,
   }) {
-    final colors = context.colorTheme;
-    return showModalBottomSheet<T>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: colors.surfaceDefault,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(UIConstants.sheetRadius),
-        ),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: SdSpacingV5.s16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  SdSpacingV5.s24,
-                  0,
-                  SdSpacingV5.s24,
-                  SdSpacingV5.s8,
-                ),
-                child: Text(
-                  title,
-                  style: SdTextStyleV5.heading16().wColor(colors.textDefault),
-                ),
-              ),
-              for (final entry in options.entries)
-                ListTile(
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: SdSpacingV5.s24,
-                  ),
-                  title: Text(
-                    entry.value,
-                    style: SdTextStyleV5.body14().wColor(colors.textDefault),
-                  ),
-                  trailing: entry.key == current
-                      ? Icon(Icons.check_rounded, color: colors.primary)
-                      : null,
-                  onTap: () => Navigator.pop(sheetContext, entry.key),
-                ),
-            ],
-          ),
-        ),
-      ),
+    return SDOptionSheet<T>(
+      title: title,
+      options: <SDOption<T>>[
+        for (final MapEntry<T, String> entry in options.entries)
+          SDOption<T>(entry.key, entry.value),
+      ],
+      selected: current,
+    ).show(
+      context,
+      closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
 
     return BlocConsumer<ProfileController, ProfileState>(
@@ -179,42 +120,42 @@ class _View extends StatelessWidget {
           // Splash finds no session and routes to login.
           context.go(SplashRoutes.splash.fullPath);
         } else if (state.logoutFailed) {
-          AppToast.of(
-            context,
-          ).show(loc.logout_failed, type: AppToastType.error);
+          SDNotice(
+            message: loc.logout_failed,
+            kind: SDNoticeKind.error,
+          ).show(context);
         } else {
-          AppToast.of(
-            context,
-          ).show(loc.profile_reset_done, type: AppToastType.success);
+          SDNotice(message: loc.profile_reset_done).show(context);
         }
       },
       builder: (context, state) {
-        final themeMode = AdaptiveTheme.of(context).mode;
+        final ThemeMode themeMode = context.watch<ThemeModeController>().state;
         final locale = context.watch<LocaleController>().state;
         final controller = context.read<ProfileController>();
         final favorites = context.read<FavoritesPreviewController>();
         final cartCount = CartCountScope.of(context);
 
         return Scaffold(
-          backgroundColor: colors.pageDefault,
+          backgroundColor: colors.background,
           appBar: AppTopBar(title: loc.nav_profile, large: true),
-          body: RefreshWrapper(
+          body: SDRefreshIndicator(
             onRefresh: () => Future.wait([controller.load(), favorites.load()]),
             child: ListView(
               padding: EdgeInsets.fromLTRB(
-                SdSpacingV5.s16,
-                SdSpacingV5.s8,
-                SdSpacingV5.s16,
-                FloatingBottomNav.contentInset(context),
+                SDDimension.gutter,
+                SDSpacingConstant.h8,
+                SDDimension.gutter,
+                SDDimension.navClearance(context),
               ),
               children: [
                 _MemberCard(state: state),
-                SdVerticalSpacingV5(value: SdSpacingV5.s16),
+                SizedBox(height: SDSpacingConstant.h16),
                 _OrdersCard(state: state),
-                SdVerticalSpacingV5(value: SdSpacingV5.s16),
+                SizedBox(height: SDSpacingConstant.h16),
                 const _FavoritesCard(),
-                SdVerticalSpacingV5(value: SdSpacingV5.s24),
-                _GroupTitle(loc.profile_shopping),
+                SizedBox(height: SDSpacingConstant.h24),
+                SDSectionHeader(loc.profile_shopping),
+                SizedBox(height: SDSpacingConstant.h8),
                 _Group(
                   children: [
                     _Item(
@@ -245,17 +186,18 @@ class _View extends StatelessWidget {
                     ),
                   ],
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s24),
-                _GroupTitle(loc.profile_settings),
+                SizedBox(height: SDSpacingConstant.h24),
+                SDSectionHeader(loc.profile_settings),
+                SizedBox(height: SDSpacingConstant.h8),
                 _Group(
                   children: [
                     _Item(
                       icon: Icons.dark_mode_outlined,
                       label: loc.profile_theme,
                       value: switch (themeMode) {
-                        AdaptiveThemeMode.light => loc.profile_theme_light,
-                        AdaptiveThemeMode.dark => loc.profile_theme_dark,
-                        _ => loc.profile_theme_system,
+                        ThemeMode.light => loc.profile_theme_light,
+                        ThemeMode.dark => loc.profile_theme_dark,
+                        ThemeMode.system => loc.profile_theme_system,
                       },
                       onTap: () => _pickTheme(context),
                     ),
@@ -272,20 +214,12 @@ class _View extends StatelessWidget {
                     _Item(
                       icon: Icons.restart_alt_rounded,
                       label: loc.profile_reset,
-                      trailing: state.isResetting
-                          ? SizedBox.square(
-                              dimension: SdSpacingV5.s16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: colors.primary,
-                              ),
-                            )
-                          : null,
+                      trailing: state.isResetting ? const SDLoading() : null,
                       onTap: () => _confirmReset(context),
                     ),
                   ],
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s16),
+                SizedBox(height: SDSpacingConstant.h16),
                 _Group(
                   children: [
                     _Item(
@@ -296,11 +230,11 @@ class _View extends StatelessWidget {
                     ),
                   ],
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s16),
+                SizedBox(height: SDSpacingConstant.h16),
                 Center(
                   child: Text(
                     '${AppConstants.appName} · ${loc.profile_demo_note}',
-                    style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
+                    style: SDTextStyle.caption(colors),
                   ),
                 ),
               ],
@@ -328,10 +262,10 @@ class _MemberCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
     // White on the brand gradient in both themes.
-    const ink = SdColorsV5.white;
+    const ink = AppColors.white;
     final user = state.user;
     final favorites = context.select<FavoritesPreviewController, int?>(
       (c) => c.state.status == FavoritesPreviewStatus.loaded
@@ -344,18 +278,17 @@ class _MemberCard extends StatelessWidget {
 
     final Widget identity;
     if (state.userStatus == ProfileSectionStatus.loading && user == null) {
-      final shade = ink.withValues(alpha: 0.16);
       identity = Row(
         children: [
-          SkeletonBox(width: 56, height: 56, radius: 28, color: shade),
-          SdHorizontalSpacingV5(value: SdSpacingV5.s16),
+          SDSkeleton(width: 56, height: 56, radius: 28),
+          SizedBox(width: SDSpacingConstant.w16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SkeletonBox(width: 140, height: SdSpacingV5.s18, color: shade),
-                const SizedBox(height: SdSpacingV5.s8),
-                SkeletonBox(width: 180, color: shade),
+                SDSkeleton(width: 140, height: SDSpacingConstant.h20),
+                SizedBox(height: SDSpacingConstant.h8),
+                SDSkeleton(width: 180, height: SDSpacingConstant.h16),
               ],
             ),
           ),
@@ -367,7 +300,7 @@ class _MemberCard extends StatelessWidget {
       );
     } else {
       identity = InkWell(
-        borderRadius: BorderRadius.circular(SdSpacingV5.s12),
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
         onTap: () async {
           final updated = await context.push<UserEntity>(
             ProfileRoutes.editProfile.fullPath,
@@ -379,7 +312,7 @@ class _MemberCard extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              padding: EdgeInsets.all(SdSpacingV5.s2),
+              padding: EdgeInsets.all(SDSpacingConstant.r3),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: ink, width: 1.5),
@@ -389,13 +322,12 @@ class _MemberCard extends StatelessWidget {
                 backgroundColor: ink,
                 child: Text(
                   initials(user.fullName),
-                  style: SdTextStyleV5.heading18()
-                      .wColor(AppColors.brand)
-                      .wDisplay(),
+                  style: SDTextStyle.title(colors)
+                      .copyWith(color: AppColors.brand),
                 ),
               ),
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s16),
+            SizedBox(width: SDSpacingConstant.w16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,32 +336,27 @@ class _MemberCard extends StatelessWidget {
                     user.fullName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: SdTextStyleV5.heading20().wColor(ink).wDisplay(),
+                    style: SDTextStyle.title(colors).copyWith(color: ink),
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s2),
+                  SizedBox(height: SDSpacingConstant.h2),
                   Text(
                     user.email,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: SdTextStyleV5.body12().wColor(
-                      ink.withValues(alpha: 0.7),
-                    ),
+                    style: SDTextStyle.caption(colors)
+                        .copyWith(color: ink.withValues(alpha: 0.7)),
                   ),
                 ],
               ),
             ),
-            SdIconV5(
-              iconData: Icons.edit_outlined,
-              iconSize: SdSpacingV5.s20,
-              color: ink.withValues(alpha: 0.7),
-            ),
+            SDIcon(Icons.edit_outlined, color: ink.withValues(alpha: 0.7)),
           ],
         ),
       );
     }
 
     return Container(
-      padding: EdgeInsets.all(SdSpacingV5.s16),
+      padding: EdgeInsets.all(SDSpacingConstant.r16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -437,20 +364,13 @@ class _MemberCard extends StatelessWidget {
           colors: [AppColors.brandLight, AppColors.brandDeep],
         ),
         borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-        boxShadow: [
-          BoxShadow(
-            color: colors.primaryShadowDefault,
-            blurRadius: SdSpacingV5.s24,
-            offset: const Offset(0, SdSpacingV5.s8),
-          ),
-        ],
       ),
       child: Column(
         children: [
           identity,
-          SdVerticalSpacingV5(value: SdSpacingV5.s16),
-          SdDividerV5(color: ink.withValues(alpha: 0.12)),
-          SdVerticalSpacingV5(value: SdSpacingV5.s8),
+          SizedBox(height: SDSpacingConstant.h16),
+          const SDDivider(),
+          SizedBox(height: SDSpacingConstant.h8),
           Row(
             children: [
               _Stat(
@@ -486,30 +406,27 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const ink = SdColorsV5.white;
+    const ink = AppColors.white;
 
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(SdSpacingV5.s12),
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: SdSpacingV5.s8),
+          padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h8),
           child: Column(
             children: [
               Text(
                 value?.toString() ?? '–',
-                style: SdTextStyleV5.heading20().copyWith(
-                  color: ink,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+                style: SDTextStyle.title(context.palette)
+                    .copyWith(color: ink, fontFeatures: SDTextStyle.tabular),
               ),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: SdTextStyleV5.body12().wColor(
-                  ink.withValues(alpha: 0.7),
-                ),
+                style: SDTextStyle.caption(context.palette)
+                    .copyWith(color: ink.withValues(alpha: 0.7)),
               ),
             ],
           ),
@@ -529,7 +446,7 @@ class _FavoritesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
 
     return BlocBuilder<FavoritesPreviewController, FavoritesPreviewState>(
@@ -538,12 +455,12 @@ class _FavoritesCard extends StatelessWidget {
           FavoritesPreviewStatus.loading => Row(
             children: [
               for (var i = 0; i < 3; i++) ...[
-                const SkeletonBox(
+                SDSkeleton(
                   width: _thumbWidth,
                   height: _thumbHeight,
                   radius: UIConstants.imageRadius,
                 ),
-                SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+                SizedBox(width: SDSpacingConstant.w12),
               ],
             ],
           ),
@@ -552,15 +469,16 @@ class _FavoritesCard extends StatelessWidget {
           ),
           FavoritesPreviewStatus.loaded when state.products.isEmpty => Text(
             loc.profile_favorites_empty,
-            style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
+            style: SDTextStyle.body(colors).copyWith(color: colors.muted),
           ),
           FavoritesPreviewStatus.loaded => SizedBox(
-            height: _thumbHeight + SdSpacingV5.s24,
+            height: _thumbHeight + SDSpacingConstant.h24,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: state.products.length,
-              separatorBuilder: (_, _) =>
-                  SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+              separatorBuilder: (_, _) {
+                return SizedBox(width: SDSpacingConstant.w12);
+              },
               itemBuilder: (context, index) {
                 final product = state.products[index];
                 return Semantics(
@@ -581,10 +499,10 @@ class _FavoritesCard extends StatelessWidget {
                             height: _thumbHeight,
                             borderRadius: UIConstants.imageRadius,
                           ),
-                          SdVerticalSpacingV5(value: SdSpacingV5.s4),
+                          SizedBox(height: SDSpacingConstant.h4),
                           PriceText(
                             price: product.price,
-                            style: SdTextStyleV5.body12().wSemiBold(),
+                            style: SDTextStyle.captionStrong(colors),
                           ),
                         ],
                       ),
@@ -596,16 +514,12 @@ class _FavoritesCard extends StatelessWidget {
           ),
         };
 
-        return Container(
+        return SDCard(
           padding: EdgeInsets.fromLTRB(
-            SdSpacingV5.s16,
-            SdSpacingV5.s8,
-            SdSpacingV5.s16,
-            SdSpacingV5.s16,
-          ),
-          decoration: BoxDecoration(
-            color: colors.cardDefault,
-            borderRadius: BorderRadius.circular(UIConstants.cardRadius),
+            SDSpacingConstant.w16,
+            SDSpacingConstant.h8,
+            SDSpacingConstant.w16,
+            SDSpacingConstant.h16,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -614,42 +528,15 @@ class _FavoritesCard extends StatelessWidget {
                 title: state.total > 0
                     ? loc.wishlist_title_count(state.total)
                     : loc.wishlist_title,
-                actionText: loc.common_see_all,
-                onActionTap: () =>
-                    context.push(WishlistRoutes.wishlist.fullPath),
-                hasBottomSpacing: false,
+                actionLabel: loc.common_see_all,
+                onAction: () => context.push(WishlistRoutes.wishlist.fullPath),
               ),
-              SdVerticalSpacingV5(value: SdSpacingV5.s4),
+              SizedBox(height: SDSpacingConstant.h4),
               body,
             ],
           ),
         );
       },
-    );
-  }
-}
-
-class _GroupTitle extends StatelessWidget {
-  const _GroupTitle(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        SdSpacingV5.s4,
-        0,
-        SdSpacingV5.s4,
-        SdSpacingV5.s8,
-      ),
-      child: Text(
-        title.toUpperCase(),
-        style: SdTextStyleV5.body12()
-            .wSemiBold()
-            .wColor(context.colorTheme.textSubTitle)
-            .wEyebrow(),
-      ),
     );
   }
 }
@@ -661,7 +548,7 @@ class _OrdersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
     final shortcuts = [
       (
@@ -686,24 +573,19 @@ class _OrdersCard extends StatelessWidget {
       ),
     ];
 
-    return Container(
+    return SDCard(
       padding: EdgeInsets.fromLTRB(
-        SdSpacingV5.s16,
-        SdSpacingV5.s8,
-        SdSpacingV5.s16,
-        SdSpacingV5.s12,
-      ),
-      decoration: BoxDecoration(
-        color: colors.cardDefault,
-        borderRadius: BorderRadius.circular(UIConstants.cardRadius),
+        SDSpacingConstant.w16,
+        SDSpacingConstant.h8,
+        SDSpacingConstant.w16,
+        SDSpacingConstant.h12,
       ),
       child: Column(
         children: [
           SectionHeader(
             title: loc.orders_title,
-            actionText: loc.common_see_all,
-            onActionTap: () => context.push(MyOrderRoutes.myOrder.fullPath),
-            hasBottomSpacing: false,
+            actionLabel: loc.common_see_all,
+            onAction: () => context.push(MyOrderRoutes.myOrder.fullPath),
           ),
           if (state.countsStatus == ProfileSectionStatus.error)
             SectionError(onRetry: context.read<ProfileController>().loadCounts)
@@ -713,7 +595,9 @@ class _OrdersCard extends StatelessWidget {
                 for (final (status, icon, label) in shortcuts)
                   Expanded(
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(SdSpacingV5.s12),
+                      borderRadius: BorderRadius.circular(
+                        SDSpacingConstant.r12,
+                      ),
                       onTap: () => context.push(
                         Uri(
                           path: MyOrderRoutes.myOrder.fullPath,
@@ -723,34 +607,32 @@ class _OrdersCard extends StatelessWidget {
                         ).toString(),
                       ),
                       child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: SdSpacingV5.s8),
+                        padding: EdgeInsets.symmetric(
+                          vertical: SDSpacingConstant.h8,
+                        ),
                         child: Column(
                           children: [
                             Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                Icon(icon, color: colors.iconDefault),
+                                Icon(icon, color: colors.ink),
                                 if ((state.counts[status] ?? 0) > 0)
                                   Positioned(
-                                    right: -SdSpacingV5.s10,
-                                    top: -SdSpacingV5.s6,
-                                    child: SdBadgeV5(
+                                    right: -SDSpacingConstant.w12,
+                                    top: -SDSpacingConstant.h6,
+                                    child: SDCountBadge(
                                       count: state.counts[status]!,
-                                      size: SdSpacingV5.s16,
-                                      badgeColor: colors.sale,
                                     ),
                                   ),
                               ],
                             ),
-                            SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                            SizedBox(height: SDSpacingConstant.h8),
                             Text(
                               label,
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: SdTextStyleV5.body12().wColor(
-                                colors.textSubTitle,
-                              ),
+                              style: SDTextStyle.caption(colors),
                             ),
                           ],
                         ),
@@ -772,17 +654,11 @@ class _Group extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.cardDefault,
-        borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return SDCard(
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) SdDividerV5(indent: 56, color: colors.borderDefault),
+            if (i > 0) const SDDivider(),
             children[i],
           ],
         ],
@@ -810,40 +686,26 @@ class _Item extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    final color = danger ? colors.sale : colors.textDefault;
+    final AppPalette colors = context.palette;
+    final String? text = value;
 
-    return InkWell(
+    return SDRow(
+      label: label,
+      emphasized: true,
+      leading: SDIcon(icon, color: danger ? colors.danger : colors.muted),
       onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: SdSpacingV5.s16,
-          vertical: SdSpacingV5.s14,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              size: SdSpacingV5.s22,
-              color: danger ? colors.sale : colors.iconSecondary,
+      trailing: danger
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (text != null)
+                  Text(text, style: SDTextStyle.caption(colors)),
+                ?trailing,
+                SizedBox(width: SDSpacingConstant.w4),
+                const SDIcon(SDGlyph.chevron, size: SDIconSize.small),
+              ],
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s16),
-            Expanded(
-              child: Text(label, style: SdTextStyleV5.body14().wColor(color)),
-            ),
-            if (value != null)
-              Text(
-                value!,
-                style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
-              ),
-            if (trailing != null) trailing!,
-            if (!danger) ...[
-              SdHorizontalSpacingV5(value: SdSpacingV5.s4),
-              Icon(Icons.chevron_right_rounded, color: colors.iconSecondary),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }
