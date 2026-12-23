@@ -1,21 +1,21 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class ProductRoutes {
-  static const SdRouterV5 productDetail = SdRouterV5(
+  static const AppRoute productDetail = AppRoute(
     name: 'product-detail',
     path: '/product-detail',
     fullPath: '/product-detail',
   );
 
   /// A category, a tag or a sale list; pushed above the tabs.
-  static const SdRouterV5 productList = SdRouterV5(
+  static const AppRoute productList = AppRoute(
     name: 'product-list',
     path: '/products',
     fullPath: '/products',
   );
 
   /// Every review of one product, under the product page's bar and dock.
-  static const SdRouterV5 productReviews = SdRouterV5(
+  static const AppRoute productReviews = AppRoute(
     name: 'product-reviews',
     path: '/product-reviews',
     fullPath: '/product-reviews',

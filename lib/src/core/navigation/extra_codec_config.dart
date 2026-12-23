@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 
 import 'package:tuku_shop/src/features/product/presentation/product_detail/product_detail_args.dart';
 
@@ -47,7 +47,10 @@ class _ExtraEncoder extends Converter<Object?, Object?> {
   }
 
   static Object? _skip(Object input) {
-    SdLogV5.d('Route extra ${input.runtimeType} has no JSON form; not encoded');
+    SDLogger.debug(
+      'Navigation',
+      'Route extra ${input.runtimeType} has no JSON form; not encoded',
+    );
     return null;
   }
 }
