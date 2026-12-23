@@ -1,34 +1,20 @@
 name: CI
 
+# The steps live in script-tools, shared by every app.
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+
+# A second push to the same branch cancels the first.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  analyze-and-test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      # `.fvmrc` is the one place the version is written.
-      - name: Read the pinned Flutter version
-        id: sdk
-        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ steps.sdk.outputs.version }}
-          channel: "stable"
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Analyze
-        run: flutter analyze lib test
-
-      - name: Run tests
-        run: flutter test
+  app:
+    name: App
+    uses: DAMHONGDUC/script-tools/.github/workflows/flutter-ci.yml@main

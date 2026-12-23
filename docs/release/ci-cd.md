@@ -4,7 +4,7 @@
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| [ci.yml](../../.github/workflows/ci.yml) | Push / PR to `main` | `flutter analyze` => `flutter test` (no secrets), on the Flutter named in `.fvmrc` |
+| [ci.yml](../../.github/workflows/ci.yml) | Push / PR to `main` | Analyze and test, from the workflow script-tools shares (no secrets) |
 | [deploy.yml](../../.github/workflows/deploy.yml) | Manual (`workflow_dispatch`) | Restore signing/config files from secrets → Fastlane → Firebase App Distribution |
 
 | Job | Status |
