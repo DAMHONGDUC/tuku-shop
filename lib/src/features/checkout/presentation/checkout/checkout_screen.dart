@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/checkout/domain/domain.dart';
@@ -29,7 +30,7 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return BlocConsumer<CheckoutController, CheckoutState>(
       listenWhen: (a, b) =>
@@ -39,33 +40,37 @@ class _View extends StatelessWidget {
         if (order != null) {
           context.go(CheckoutRoutes.orderSuccessLocation(order.id));
         } else {
-          AppToast.of(
-            context,
-          ).show(context.loc.checkout_place_failed, type: AppToastType.error);
+          SDNotice(
+            message: context.loc.checkout_place_failed,
+            kind: SDNoticeKind.error,
+          ).show(context);
         }
       },
       builder: (context, state) {
-        return SdKeyboardDismisserV5(
+        return SDKeyboardDismiss(
           child: Scaffold(
-            backgroundColor: colors.pageDefault,
+            backgroundColor: colors.background,
             appBar: AppTopBar(
               title: context.loc.checkout_title,
               showCart: false,
             ),
             bottomNavigationBar: _PlaceOrderDock(state: state),
             body: ListView(
-              padding: EdgeInsets.all(SdSpacingV5.s16),
+              padding: EdgeInsets.symmetric(
+                horizontal: SDDimension.gutter,
+                vertical: SDSpacingConstant.h16,
+              ),
               children: [
                 _ItemsSection(state: state),
-                SdVerticalSpacingV5(value: SdSpacingV5.s12),
+                SizedBox(height: SDSpacingConstant.h12),
                 _AddressSection(state: state),
-                SdVerticalSpacingV5(value: SdSpacingV5.s12),
+                SizedBox(height: SDSpacingConstant.h12),
                 _ShippingSection(state: state),
-                SdVerticalSpacingV5(value: SdSpacingV5.s12),
+                SizedBox(height: SDSpacingConstant.h12),
                 _PaymentSection(state: state),
-                SdVerticalSpacingV5(value: SdSpacingV5.s12),
+                SizedBox(height: SDSpacingConstant.h12),
                 _VoucherSection(state: state),
-                SdVerticalSpacingV5(value: SdSpacingV5.s12),
+                SizedBox(height: SDSpacingConstant.h12),
                 _SummarySection(state: state),
               ],
             ),
@@ -85,28 +90,21 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    return Container(
-      padding: EdgeInsets.all(SdSpacingV5.s16),
-      decoration: BoxDecoration(
-        color: colors.cardDefault,
-        borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-      ),
+    final colors = context.palette;
+    return SDCard(
+      padding: EdgeInsets.all(SDSpacingConstant.r16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(
-                  title,
-                  style: SdTextStyleV5.heading16().wColor(colors.textDefault),
-                ),
+                child: Text(title, style: SDTextStyle.bodyStrong(colors)),
               ),
               ?action,
             ],
           ),
-          SdVerticalSpacingV5(value: SdSpacingV5.s12),
+          SizedBox(height: SDSpacingConstant.h12),
           child,
         ],
       ),
@@ -120,11 +118,13 @@ Widget _section(
   required VoidCallback onRetry,
   required Widget Function() loaded,
   double skeletonHeight = 48,
-}) => switch (status) {
-  SectionStatus.loading => SkeletonBox(height: skeletonHeight),
-  SectionStatus.error => SectionError(onRetry: onRetry),
-  SectionStatus.loaded => loaded(),
-};
+}) {
+  return switch (status) {
+    SectionStatus.loading => SDSkeleton(height: skeletonHeight),
+    SectionStatus.error => SectionError(onRetry: onRetry),
+    SectionStatus.loaded => loaded(),
+  };
+}
 
 class _ItemsSection extends StatelessWidget {
   const _ItemsSection({required this.state});
@@ -133,7 +133,7 @@ class _ItemsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final controller = context.read<CheckoutController>();
 
     return _Card(
@@ -144,47 +144,45 @@ class _ItemsSection extends StatelessWidget {
         state.linesStatus,
         onRetry: controller.loadLines,
         skeletonHeight: 80,
-        loaded: () => Column(
-          children: [
-            for (final line in state.lines)
-              Padding(
-                padding: EdgeInsets.only(bottom: SdSpacingV5.s8),
-                child: Row(
-                  children: [
-                    CatalogImage(
-                      path: line.imageUrl,
-                      width: 48,
-                      height: 60,
-                      borderRadius: SdSpacingV5.s8,
-                    ),
-                    SdHorizontalSpacingV5(value: SdSpacingV5.s12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            line.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: SdTextStyleV5.body14().wColor(
-                              colors.textDefault,
-                            ),
-                          ),
-                          Text(
-                            '${line.colorName} · ${line.size} · ×${line.quantity}',
-                            style: SdTextStyleV5.body12().wColor(
-                              colors.textSubTitle,
-                            ),
-                          ),
-                        ],
+        loaded: () {
+          return Column(
+            children: [
+              for (final line in state.lines)
+                Padding(
+                  padding: EdgeInsets.only(bottom: SDSpacingConstant.h8),
+                  child: Row(
+                    children: [
+                      CatalogImage(
+                        path: line.imageUrl,
+                        width: 48,
+                        height: 60,
+                        borderRadius: SDSpacingConstant.r8,
                       ),
-                    ),
-                    PriceText(price: line.total),
-                  ],
+                      SizedBox(width: SDSpacingConstant.w12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              line.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SDTextStyle.body(colors),
+                            ),
+                            Text(
+                              '${line.colorName} · ${line.size} · ×${line.quantity}',
+                              style: SDTextStyle.caption(colors),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PriceText(price: line.total),
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -206,7 +204,7 @@ class _AddressSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final address = state.address;
 
     return _Card(
@@ -218,47 +216,46 @@ class _AddressSection extends StatelessWidget {
                 address == null
                     ? context.loc.address_add
                     : context.loc.checkout_change,
-                style: SdTextStyleV5.body14().wSemiBold().wColor(
-                  colors.primary,
-                ),
+                style: SDTextStyle.bodyStrong(colors)
+                    .copyWith(color: colors.primary),
               ),
             )
           : null,
       child: _section(
         state.addressStatus,
         onRetry: context.read<CheckoutController>().loadAddress,
-        loaded: () => address == null
-            ? Text(
-                context.loc.checkout_no_address,
-                style: SdTextStyleV5.body14().wColor(colors.sale),
-              )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.location_on_outlined, color: colors.primary),
-                  SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${address.fullName} · ${address.phone}',
-                          style: SdTextStyleV5.body14().wSemiBold().wColor(
-                            colors.textDefault,
+        loaded: () {
+          return address == null
+              ? Text(
+                  context.loc.checkout_no_address,
+                  style: SDTextStyle.body(colors)
+                      .copyWith(color: colors.danger),
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.location_on_outlined, color: colors.primary),
+                    SizedBox(width: SDSpacingConstant.w8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${address.fullName} · ${address.phone}',
+                            style: SDTextStyle.bodyStrong(colors),
                           ),
-                        ),
-                        SdVerticalSpacingV5(value: SdSpacingV5.s2),
-                        Text(
-                          address.singleLine,
-                          style: SdTextStyleV5.body14().wColor(
-                            colors.textSubTitle,
+                          SizedBox(height: SDSpacingConstant.h2),
+                          Text(
+                            address.singleLine,
+                            style: SDTextStyle.body(colors)
+                                .copyWith(color: colors.muted),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                );
+        },
       ),
     );
   }
@@ -283,60 +280,47 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Semantics(
       selected: selected,
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(SdSpacingV5.s12),
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: SdSpacingV5.s8),
+          padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h8),
           child: Row(
             children: [
               AnimatedContainer(
                 duration: UIConstants.navFast,
-                width: SdSpacingV5.s20,
-                height: SdSpacingV5.s20,
+                width: SDSpacingConstant.w20,
+                height: SDSpacingConstant.h20,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: selected ? colors.primary : colors.borderDefault,
+                    color: selected ? colors.primary : colors.line,
                     width: selected ? 6 : 2,
                   ),
                 ),
               ),
-              SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+              SizedBox(width: SDSpacingConstant.w12),
               if (icon != null) ...[
-                Icon(icon, size: SdSpacingV5.s20, color: colors.iconSecondary),
-                SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+                Icon(icon, size: SDSpacingConstant.r20, color: colors.muted),
+                SizedBox(width: SDSpacingConstant.w8),
               ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: SdTextStyleV5.body14().wColor(colors.textDefault),
-                    ),
+                    Text(title, style: SDTextStyle.body(colors)),
                     if (subtitle != null)
-                      Text(
-                        subtitle!,
-                        style: SdTextStyleV5.body12().wColor(
-                          colors.textSubTitle,
-                        ),
-                      ),
+                      Text(subtitle!, style: SDTextStyle.caption(colors)),
                   ],
                 ),
               ),
               if (trailing != null)
-                Text(
-                  trailing!,
-                  style: SdTextStyleV5.body14().wSemiBold().wColor(
-                    colors.textDefault,
-                  ),
-                ),
+                Text(trailing!, style: SDTextStyle.bodyStrong(colors)),
             ],
           ),
         ),
@@ -361,26 +345,28 @@ class _ShippingSection extends StatelessWidget {
         state.shippingStatus,
         onRetry: controller.loadShipping,
         skeletonHeight: 88,
-        loaded: () => Column(
-          children: [
-            for (final m in state.shippingMethods)
-              _OptionTile(
-                selected: m.id == state.shippingId,
-                title: m.name,
-                subtitle: context.loc.checkout_shipping_days(
-                  m.minDays,
-                  m.maxDays,
+        loaded: () {
+          return Column(
+            children: [
+              for (final m in state.shippingMethods)
+                _OptionTile(
+                  selected: m.id == state.shippingId,
+                  title: m.name,
+                  subtitle: context.loc.checkout_shipping_days(
+                    m.minDays,
+                    m.maxDays,
+                  ),
+                  trailing:
+                      m.feeFor(subtotal) == 0 ||
+                          (m.id == 'standard' &&
+                              state.voucher?.freeShipping == true)
+                      ? context.loc.checkout_free
+                      : AppFormat.price(m.feeFor(subtotal)),
+                  onTap: () => controller.selectShipping(m.id),
                 ),
-                trailing:
-                    m.feeFor(subtotal) == 0 ||
-                        (m.id == 'standard' &&
-                            state.voucher?.freeShipping == true)
-                    ? context.loc.checkout_free
-                    : AppFormat.price(m.feeFor(subtotal)),
-                onTap: () => controller.selectShipping(m.id),
-              ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -401,21 +387,23 @@ class _PaymentSection extends StatelessWidget {
         state.paymentStatus,
         onRetry: controller.loadPayment,
         skeletonHeight: 120,
-        loaded: () => Column(
-          children: [
-            for (final m in state.paymentMethods)
-              _OptionTile(
-                selected: m.id == state.paymentId,
-                title: m.name,
-                icon: switch (m.type) {
-                  PaymentType.cashOnDelivery => Icons.payments_outlined,
-                  PaymentType.card => Icons.credit_card,
-                  PaymentType.wallet => Icons.account_balance_wallet_outlined,
-                },
-                onTap: () => controller.selectPayment(m.id),
-              ),
-          ],
-        ),
+        loaded: () {
+          return Column(
+            children: [
+              for (final m in state.paymentMethods)
+                _OptionTile(
+                  selected: m.id == state.paymentId,
+                  title: m.name,
+                  icon: switch (m.type) {
+                    PaymentType.cashOnDelivery => Icons.payments_outlined,
+                    PaymentType.card => Icons.credit_card,
+                    PaymentType.wallet => Icons.account_balance_wallet_outlined,
+                  },
+                  onTap: () => controller.selectPayment(m.id),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -441,7 +429,7 @@ class _VoucherSectionState extends State<_VoucherSection> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final controller = context.read<CheckoutController>();
     final state = widget.state;
     final voucher = state.voucher;
@@ -452,7 +440,7 @@ class _VoucherSectionState extends State<_VoucherSection> {
           ? Row(
               children: [
                 Icon(Icons.local_offer, color: colors.success),
-                SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+                SizedBox(width: SDSpacingConstant.w8),
                 Expanded(
                   child: Text(
                     voucher.freeShipping
@@ -463,15 +451,17 @@ class _VoucherSectionState extends State<_VoucherSection> {
                             voucher.code,
                             voucher.percentOff,
                           ),
-                    style: SdTextStyleV5.body14().wColor(colors.textDefault),
+                    style: SDTextStyle.body(colors),
                   ),
                 ),
-                TextButton(
+                SDButton(
+                  label: context.loc.cart_remove,
+                  size: SDButtonSize.small,
+                  variant: SDButtonVariant.secondary,
                   onPressed: () {
                     _code.clear();
                     controller.removeVoucher();
                   },
-                  child: Text(context.loc.cart_remove),
                 ),
               ],
             )
@@ -481,43 +471,32 @@ class _VoucherSectionState extends State<_VoucherSection> {
                 Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: SDTextField(
                         controller: _code,
-                        textCapitalization: TextCapitalization.characters,
-                        style: SdTextStyleV5.body14().wColor(
-                          colors.textDefault,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: context.loc.checkout_voucher_hint,
-                          isDense: true,
-                          errorText:
-                              state.voucherStatus == VoucherStatus.invalid
-                              ? context.loc.checkout_voucher_invalid
-                              : null,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              SdSpacingV5.s12,
-                            ),
-                          ),
-                        ),
+                        hint: context.loc.checkout_voucher_hint,
+                        inputFormatters: <TextInputFormatter>[_UpperCase()],
+                        textInputAction: TextInputAction.done,
+                        errorText: state.voucherStatus == VoucherStatus.invalid
+                            ? context.loc.checkout_voucher_invalid
+                            : null,
                         onChanged: (_) => controller.clearVoucherError(),
                         onSubmitted: controller.applyVoucher,
                       ),
                     ),
-                    SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-                    AppButton(
+                    SizedBox(width: SDSpacingConstant.w8),
+                    SDButton(
                       label: context.loc.checkout_apply,
-                      style: AppButtonStyle.soft,
-                      expand: false,
-                      isLoading: state.voucherStatus == VoucherStatus.applying,
-                      onTap: () => controller.applyVoucher(_code.text),
+                      onPressed: () => controller.applyVoucher(_code.text),
+                      variant: SDButtonVariant.secondary,
+                      size: SDButtonSize.small,
+                      busy: state.voucherStatus == VoucherStatus.applying,
                     ),
                   ],
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                SizedBox(height: SDSpacingConstant.h8),
                 Text(
                   context.loc.checkout_voucher_try,
-                  style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
+                  style: SDTextStyle.caption(colors),
                 ),
               ],
             ),
@@ -532,26 +511,26 @@ class _SummarySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final t = state.totals;
 
     Widget row(String label, String value, {Color? color, bool bold = false}) {
-      final style = bold ? SdTextStyleV5.heading16() : SdTextStyleV5.body14();
+      final style = bold
+          ? SDTextStyle.bodyStrong(colors)
+          : SDTextStyle.body(colors);
       return Padding(
-        padding: EdgeInsets.only(bottom: SdSpacingV5.s8),
+        padding: EdgeInsets.only(bottom: SDSpacingConstant.h8),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               label,
-              style: style.wColor(
-                bold ? colors.textDefault : colors.textSubTitle,
-              ),
+              style: style.copyWith(color: bold ? colors.ink : colors.muted),
             ),
             Text(
               value,
               style: style.copyWith(
-                color: color ?? colors.textDefault,
+                color: color ?? colors.ink,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -578,8 +557,8 @@ class _SummarySection extends StatelessWidget {
                 : AppFormat.price(t.shippingFee),
             color: t.shippingFee == 0 ? colors.success : null,
           ),
-          SdDividerV5(height: SdSpacingV5.s16, color: colors.borderDefault),
-          SdVerticalSpacingV5(value: SdSpacingV5.s4),
+          const SDDivider(),
+          SizedBox(height: SDSpacingConstant.h12),
           row(context.loc.cart_total, AppFormat.price(t.total), bold: true),
         ],
       ),
@@ -594,16 +573,29 @@ class _PlaceOrderDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BottomActionBar(
-      child: AppButton(
-        label: context.loc.checkout_place_order(
-          AppFormat.price(state.totals.total),
+    return SDBottomActions(
+      actions: <Widget>[
+        SDButton(
+          label: context.loc.checkout_place_order(
+            AppFormat.price(state.totals.total),
+          ),
+          onPressed: state.canPlace
+              ? () => context.read<CheckoutController>().placeOrder()
+              : null,
+          busy: state.isPlacing,
         ),
-        isLoading: state.isPlacing,
-        onTap: state.canPlace
-            ? () => context.read<CheckoutController>().placeOrder()
-            : null,
-      ),
+      ],
     );
+  }
+}
+
+/// Voucher codes are capitals, whatever the keyboard sends.
+class _UpperCase extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    return newValue.copyWith(text: newValue.text.toUpperCase());
   }
 }
