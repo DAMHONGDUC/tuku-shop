@@ -26,12 +26,12 @@
 
 | Category | Technology | Version |
 |---|---|---|
-| Framework | Flutter | 3.44.5 |
-| Language | Dart | 3.12.2 |
+| Framework | Flutter | 3.50.2 |
+| Language | Dart | 3.14.2 |
 | State management | flutter_bloc (Cubit) | 9.1.1 |
 | Backend | None; feature data comes from `data/mock/` | - |
 | Local DB | None | - |
-| Special libraries | `system_design_core` + `system_design_v5` (in-house design system, `flutter-system-design-kit` git submodule) | pinned by commit |
+| Special libraries | `system_design` + `system_design_media` (in-house design system, `mobile-system-design-kit` git submodule) | pinned by commit |
 
 ## Project architecture
 

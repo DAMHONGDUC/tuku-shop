@@ -4,8 +4,8 @@
 
 | Tool | Version |
 |---|---|
-| Flutter (via FVM, `.fvmrc`) | 3.44.5 |
-| Dart | 3.12.2 |
+| Flutter (via FVM, `.fvmrc`) | 3.50.2 |
+| Dart | 3.14.2 |
 | Android Studio | 2024.3 |
 | Java | 17.0.12 LTS |
 | Xcode | 26.4 |
@@ -17,25 +17,20 @@
 |---|---|---|
 | 1 | `git clone --recurse-submodules https://github.com/DAMHONGDUC/dutuku_e_commerce.git` | Clone with the design-system submodule |
 | 2 | `fvm install` | Install the pinned Flutter |
-| 3 | `make set-up` | Clean, submodules on their branch, pub get, codegen |
+| 3 | `make setup` | Clean, submodules on their branch, pub get, localizations |
 | 4 | `fvm flutter run` | Run the app |
 
 Rerun step 3 after every `git pull`.
 
-## Make targets
+## Commands
 
-`Makefile` includes `packages/script-tools/flutter/flutter.mk`; `make` lists every target.
+`make help` lists every command and its options.
 
-| Command | Runs |
+| Step | Command |
 |---|---|
-| `make set-up` / `make deep-set-up` | `set_up.sh` / plus this project's Xcode DerivedData |
-| `make gen` | l10n + build_runner |
-| `make analyze` | `flutter analyze --fatal-infos` |
-| `make test [TEST=<path>]` | `flutter test`, one file or folder with `TEST` |
-| `make env-<flavor>` | `env_assets/` → `env/`, `ios/`, `android/` (flavors: `dev`, `prod`) |
-| `make build-ios-<flavor>` | Release IPA into `build/ios/ipa` |
-| `make release-ios-<flavor> [NOTE="..."]` | Build, bump the build number, upload to TestFlight (fastlane `beta`) |
-| `make upload-ios-<flavor>` | Upload the IPA already built (fastlane `upload`) |
+| Blank config files, once per machine | `make setup-env`, then fill `env_assets/dev/` and `env_assets/prod/` |
+| Name what is still missing | `make check-env` |
+| Run in debug | `make run-dev` |
 
 ## iOS release
 
@@ -43,7 +38,7 @@ Lanes come from `packages/script-tools/flutter/fastlane/Fastfile`; `ios/fastlane
 
 | Step | Command |
 |---|---|
-| Credentials (once per machine) | `cp ios/fastlane/.env.example ios/fastlane/.env`, then fill the six keys |
+| Credentials (once per machine) | `make setup-env`, then fill `env_assets/fastlane/fastlane.env` |
 | Distribution certificate (once per team) | `cd ios && bundle exec fastlane certificates` |
 | Check without building | `cd ios && bundle exec fastlane preflight flavor:dev` |
 | Release | `make release-ios-dev NOTE="..."`, then commit the bumped `pubspec.yaml` |
