@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tuku_shop/src/core/navigation/router_config.dart';
 import 'package:tuku_shop/src/features/category/presentation/categories/config/categories_stack.dart';
