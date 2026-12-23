@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// Quick questions and the message field with Send, pinned under the
@@ -41,7 +41,7 @@ class _ChatComposerState extends State<ChatComposer> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
     // The keyboard takes the safe area; otherwise sit on it + 4.
     final keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -49,73 +49,57 @@ class _ChatComposerState extends State<ChatComposer> {
 
     return Container(
       decoration: BoxDecoration(
-        color: colors.surfaceDefault,
-        border: Border(top: BorderSide(color: colors.borderDefault)),
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.line)),
       ),
       padding: EdgeInsets.only(
-        top: SdSpacingV5.s8,
+        top: SDSpacingConstant.h8,
         bottom: keyboardUp
-            ? SdSpacingV5.s8
-            : BottomActionBar.bottomGap(context),
+            ? SDSpacingConstant.h8
+            : (MediaQuery.viewPaddingOf(context).bottom +
+                  SDDimension.bottomEdge),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: SdSpacingV5.s36,
+            height: SDDimension.touchTarget,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+              padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
               itemCount: widget.quickQuestions.length,
-              separatorBuilder: (_, _) =>
-                  SdHorizontalSpacingV5(value: SdSpacingV5.s8),
-              // Not `enabled: false`: that strikes the label through (a
-              // sold-out size). Dimmed and untappable while loading or
-              // sending instead.
-              itemBuilder: (context, i) => AnimatedOpacity(
-                duration: UIConstants.navFast,
-                opacity: ready ? 1 : 0.5,
-                child: AppChip(
-                  label: widget.quickQuestions[i],
-                  onTap: ready ? () => _send(widget.quickQuestions[i]) : null,
-                ),
-              ),
+              separatorBuilder: (_, _) {
+                return SizedBox(width: SDSpacingConstant.w8);
+              },
+              itemBuilder: (context, i) {
+                return SDDimmed(
+                  enabled: ready,
+                  child: SDChoiceChip(
+                    label: widget.quickQuestions[i],
+                    selected: false,
+                    onTap: () => _send(widget.quickQuestions[i]),
+                  ),
+                );
+              },
             ),
           ),
-          SdVerticalSpacingV5(value: SdSpacingV5.s8),
+          SizedBox(height: SDSpacingConstant.h8),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+            padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: TextField(
+                  child: SDTextField(
                     controller: _text,
+                    hint: loc.support_input_hint,
                     enabled: widget.enabled,
                     minLines: 1,
                     maxLines: 4,
-                    textCapitalization: TextCapitalization.sentences,
-                    style: SdTextStyleV5.body14().wColor(colors.textDefault),
-                    decoration: InputDecoration(
-                      hintText: loc.support_input_hint,
-                      hintStyle: SdTextStyleV5.body14().wColor(
-                        colors.textSubTitle,
-                      ),
-                      filled: true,
-                      fillColor: colors.cardDefault,
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: SdSpacingV5.s16,
-                        vertical: SdSpacingV5.s12,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(SdSpacingV5.s24),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
+                    capitalize: true,
                   ),
                 ),
-                SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+                SizedBox(width: SDSpacingConstant.w8),
                 ValueListenableBuilder<TextEditingValue>(
                   valueListenable: _text,
                   builder: (context, value, _) {
@@ -123,37 +107,18 @@ class _ChatComposerState extends State<ChatComposer> {
                         widget.enabled &&
                         !widget.isSending &&
                         value.text.trim().isNotEmpty;
-                    return Semantics(
-                      button: true,
-                      enabled: ready,
+                    if (widget.isSending) {
+                      return SizedBox.square(
+                        dimension: SDDimension.touchTarget,
+                        child: const Center(child: SDLoading()),
+                      );
+                    }
+
+                    return SDRoundButton(
+                      icon: Icons.send_rounded,
                       label: loc.support_send,
-                      excludeSemantics: true,
-                      child: Material(
-                        color: ready ? colors.primary : colors.cardDefault,
-                        shape: const CircleBorder(),
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: ready ? () => _send(value.text) : null,
-                          child: SizedBox.square(
-                            dimension: UIConstants.minTapTarget,
-                            child: widget.isSending
-                                ? Padding(
-                                    padding: EdgeInsets.all(SdSpacingV5.s12),
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: colors.primary,
-                                    ),
-                                  )
-                                : SdIconV5(
-                                    iconData: Icons.send_rounded,
-                                    iconSize: SdSpacingV5.s20,
-                                    color: ready
-                                        ? colors.onPrimary
-                                        : colors.iconSecondary,
-                                  ),
-                          ),
-                        ),
-                      ),
+                      iconColor: ready ? colors.primary : null,
+                      onTap: ready ? () => _send(value.text) : null,
                     );
                   },
                 ),
