@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+import 'package:system_design_media/system_design_media.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
 
@@ -11,7 +12,7 @@ class ProductInfoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -20,46 +21,38 @@ class ProductInfoSection extends StatelessWidget {
           children: [
             Text(
               product.brand.toUpperCase(),
-              style: SdTextStyleV5.body12()
-                  .wSemiBold()
-                  .wColor(colors.textSubTitle)
-                  .wEyebrow(),
+              style: SDTextStyle.captionStrong(colors),
             ),
             const Spacer(),
             Icon(
               Icons.star_rounded,
-              size: SdSpacingV5.s16,
+              size: SDSpacingConstant.r16,
               color: colors.warning,
             ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s4),
+            SizedBox(width: SDSpacingConstant.w4),
             Text(
               '${product.averageRating.toStringAsFixed(1)} '
               '(${product.ratingCount}) · '
               '${context.loc.pdp_sold(product.purchaserCount)}',
-              style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
+              style: SDTextStyle.caption(colors),
             ),
           ],
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s8),
-        Text(
-          product.name,
-          style: SdTextStyleV5.heading24()
-              .wColor(colors.textDefault)
-              .wDisplay(),
-        ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s8),
+        SizedBox(height: SDSpacingConstant.h8),
+        Text(product.name, style: SDTextStyle.title(colors)),
+        SizedBox(height: SDSpacingConstant.h8),
         Row(
           children: [
             PriceText(
               price: product.price,
               originalPrice: product.originalPrice,
-              style: SdTextStyleV5.heading20(),
+              style: SDTextStyle.title(colors),
             ),
             if (product.isOnSale) ...[
-              SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+              SizedBox(width: SDSpacingConstant.w8),
               TagChip(
                 label: context.loc.badge_discount(product.discountPercent),
-                color: colors.sale,
+                color: colors.danger,
               ),
             ],
           ],
@@ -92,42 +85,37 @@ class TrustRow extends StatelessWidget {
         context.loc.pdp_returns_sub,
       ),
     ];
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Row(
       children: [
         for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) SdHorizontalSpacingV5(value: SdSpacingV5.s8),
+          if (i > 0) SizedBox(width: SDSpacingConstant.w8),
           Expanded(
             child: Container(
               padding: EdgeInsets.symmetric(
-                vertical: SdSpacingV5.s12,
-                horizontal: SdSpacingV5.s8,
+                vertical: SDSpacingConstant.h12,
+                horizontal: SDSpacingConstant.w8,
               ),
               decoration: BoxDecoration(
-                color: colors.cardDefault,
-                borderRadius: BorderRadius.circular(SdSpacingV5.s12),
-                border: Border.all(color: colors.borderDefault),
+                color: colors.chip,
+                borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
+                border: Border.all(color: colors.line),
               ),
               child: Column(
                 children: [
-                  SdIconV5(
-                    iconData: items[i].$1,
-                    iconSize: SdSpacingV5.s20,
-                    color: colors.accent,
-                  ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s4),
+                  SDIcon(items[i].$1, color: colors.primary),
+                  SizedBox(height: SDSpacingConstant.h4),
                   Text(
                     items[i].$2,
                     textAlign: TextAlign.center,
-                    style: SdTextStyleV5.body12().wSemiBold().wColor(
-                      colors.textDefault,
-                    ),
+                    style: SDTextStyle.captionStrong(colors)
+                        .copyWith(color: colors.ink),
                   ),
                   Text(
                     items[i].$3,
                     textAlign: TextAlign.center,
-                    style: SdTextStyleV5.body10().wColor(colors.textSubTitle),
+                    style: SDTextStyle.note(colors),
                   ),
                 ],
               ),
@@ -147,40 +135,35 @@ class DetailsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-    final label = SdTextStyleV5.body12().wColor(colors.textSubTitle);
-    final value = SdTextStyleV5.body14().wColor(colors.textDefault);
+    final colors = context.palette;
+    final label = SDTextStyle.caption(colors);
+    final value = SDTextStyle.body(colors);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          context.loc.pdp_details,
-          style: SdTextStyleV5.heading16().wColor(colors.textDefault),
-        ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
+        Text(context.loc.pdp_details, style: SDTextStyle.bodyStrong(colors)),
+        SizedBox(height: SDSpacingConstant.h12),
         // Blank lines split the copy into paragraphs; a paragraph with more
         // than one line starts with its heading ("Care", "Size & fit").
         // Description photos sit between paragraphs, one after each.
         if (product.description != null)
           for (final (i, block)
               in product.description!.content.split('\n\n').indexed) ...[
-            if (i > 0) SdVerticalSpacingV5(value: SdSpacingV5.s16),
+            if (i > 0) SizedBox(height: SDSpacingConstant.h16),
             if (i > 0 && i - 1 < product.description!.images.length) ...[
               _DescriptionImage(
                 images: product.description!.images,
                 index: i - 1,
               ),
-              SdVerticalSpacingV5(value: SdSpacingV5.s16),
+              SizedBox(height: SDSpacingConstant.h16),
             ],
             if (block.contains('\n')) ...[
               Text(
                 block.substring(0, block.indexOf('\n')),
-                style: SdTextStyleV5.body14().wSemiBold().wColor(
-                  colors.textDefault,
-                ),
+                style: SDTextStyle.bodyStrong(colors),
               ),
-              SdVerticalSpacingV5(value: SdSpacingV5.s4),
+              SizedBox(height: SDSpacingConstant.h4),
               Text(
                 block.substring(block.indexOf('\n') + 1),
                 style: value.copyWith(height: 1.5),
@@ -188,7 +171,7 @@ class DetailsSection extends StatelessWidget {
             ] else
               Text(block, style: value.copyWith(height: 1.5)),
           ],
-        SdVerticalSpacingV5(value: SdSpacingV5.s16),
+        SizedBox(height: SDSpacingConstant.h16),
         Row(
           children: [
             Expanded(
@@ -229,18 +212,20 @@ class _DescriptionImage extends StatelessWidget {
       image: true,
       button: true,
       child: GestureDetector(
-        onTap: () => SdPreviewMediaViewV5.show(
-          context: context,
+        onTap: () => SDPreviewMedia(
           items: [
             for (final path in images)
-              SdPreviewMediaConfigV5(
+              SDPreviewMediaConfig(
                 filePath: path,
                 isVideo: false,
                 isAsset: true,
               ),
           ],
           initialIndex: index,
-        ),
+          closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
+          playLabel: context.loc.common_play,
+          pauseLabel: context.loc.common_pause,
+        ).show(context),
         child: AspectRatio(
           aspectRatio: UIConstants.productImageAspect,
           child: CatalogImage(

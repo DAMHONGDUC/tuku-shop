@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
@@ -91,7 +91,7 @@ class _ViewState extends State<_View> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final productId = widget.productId;
 
     return AddToCartFeedback(
@@ -103,53 +103,37 @@ class _ViewState extends State<_View> {
         },
         builder: (context, state) {
           return Scaffold(
-            backgroundColor: colors.pageDefault,
+            backgroundColor: colors.background,
             extendBodyBehindAppBar: true,
             appBar: PreferredSize(
               preferredSize: const Size.fromHeight(kToolbarHeight),
               child: ValueListenableBuilder<bool>(
                 valueListenable: _collapsed,
-                builder: (context, collapsed, _) => AppBar(
-                  backgroundColor: collapsed
-                      ? colors.pageDefault
-                      : SdColorsV5.transparent,
-                  surfaceTintColor: SdColorsV5.transparent,
-                  elevation: 0,
-                  scrolledUnderElevation: 0,
-                  centerTitle: true,
-                  title: collapsed && state is ProductDetailLoadedState
-                      ? Text(
-                          state.product.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: SdTextStyleV5.heading16()
-                              .wColor(colors.textDefault)
-                              .wDisplay(),
-                        )
-                      : null,
-                  actionsPadding: EdgeInsets.only(right: SdSpacingV5.s8),
-                  actions: [
-                    CartActionButton(
-                      style: collapsed
-                          ? AppIconButtonStyle.plain
-                          : AppIconButtonStyle.floating,
+                builder: (context, collapsed, _) {
+                  return AppBar(
+                    backgroundColor: collapsed
+                        ? colors.background
+                        : Colors.transparent,
+                    surfaceTintColor: Colors.transparent,
+                    elevation: 0,
+                    scrolledUnderElevation: 0,
+                    centerTitle: true,
+                    title: collapsed && state is ProductDetailLoadedState
+                        ? Text(
+                            state.product.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: SDTextStyle.bodyStrong(colors),
+                          )
+                        : null,
+                    actionsPadding: EdgeInsets.only(
+                      right: SDSpacingConstant.w16,
                     ),
-                  ],
-                  // Same button style as the cart action, so the pair match
-                  // over the photo and in the collapsed bar.
-                  leading: Center(
-                    child: AppIconButton(
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      label: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
-                      style: collapsed
-                          ? AppIconButtonStyle.plain
-                          : AppIconButtonStyle.floating,
-                      onTap: () => Navigator.of(context).maybePop(),
-                    ),
-                  ),
-                ),
+                    actions: [const CartActionButton()],
+                    leadingWidth: AppBackButton.slotWidth,
+                    leading: const AppBackButton(),
+                  );
+                },
               ),
             ),
             bottomNavigationBar: state is ProductDetailLoadedState
@@ -162,7 +146,7 @@ class _ViewState extends State<_View> {
               ),
               ProductDetailErrorState() => SafeArea(
                 child: Padding(
-                  padding: EdgeInsets.all(SdSpacingV5.s16),
+                  padding: EdgeInsets.all(SDSpacingConstant.r16),
                   child: Center(
                     child: SectionError(
                       onRetry: () => context
@@ -192,78 +176,73 @@ class _Content extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = BoxDecoration(
-      color: context.colorTheme.cardDefault,
-      borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-    );
-    final pad = EdgeInsets.all(SdSpacingV5.s16);
+    final pad = EdgeInsets.all(SDSpacingConstant.r16);
 
     return CustomScrollView(
       controller: controller,
       slivers: [
         SliverToBoxAdapter(
-          child: SizedBox(
-            height: galleryHeight(context),
-            child: ProductGallery(product: product),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Transform.translate(
-            offset: const Offset(0, -SdSpacingV5.s16),
-            child: Container(
-              decoration: BoxDecoration(
-                color: context.colorTheme.pageDefault,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(UIConstants.sheetRadius),
+          child: Column(
+            children: <Widget>[
+              // One sliver: the sheet is drawn over the photo, not under it.
+              SizedBox(
+                height: galleryHeight(context),
+                child: ProductGallery(product: product),
+              ),
+              Transform.translate(
+                offset: Offset(0, -SDSpacingConstant.h16),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: context.palette.background,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(UIConstants.sheetRadius),
+                    ),
+                  ),
+                  padding: EdgeInsets.fromLTRB(
+                    SDDimension.gutter,
+                    SDSpacingConstant.h24,
+                    SDDimension.gutter,
+                    SDSpacingConstant.h16,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ProductInfoSection(product: product),
+                      SizedBox(height: SDSpacingConstant.h16),
+                      SDCard(
+                        padding: pad,
+                        child: VariantSection(product: product),
+                      ),
+                      SizedBox(height: SDSpacingConstant.h16),
+                      const TrustRow(),
+                      SizedBox(height: SDSpacingConstant.h16),
+                      if (product.sellerId.isNotEmpty) ...[
+                        SDCard(
+                          padding: pad,
+                          child: ShopSection(sellerId: product.sellerId),
+                        ),
+                        SizedBox(height: SDSpacingConstant.h16),
+                      ],
+                      SDCard(
+                        padding: pad,
+                        child: DetailsSection(product: product),
+                      ),
+                      SizedBox(height: SDSpacingConstant.h16),
+                      SDCard(
+                        padding: pad,
+                        child: ReviewsSection(product: product),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              padding: EdgeInsets.fromLTRB(
-                SdSpacingV5.s16,
-                SdSpacingV5.s24,
-                SdSpacingV5.s16,
-                SdSpacingV5.s16,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ProductInfoSection(product: product),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
-                  Container(
-                    decoration: card,
-                    padding: pad,
-                    child: VariantSection(product: product),
-                  ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
-                  const TrustRow(),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
-                  if (product.sellerId.isNotEmpty) ...[
-                    Container(
-                      decoration: card,
-                      padding: pad,
-                      child: ShopSection(sellerId: product.sellerId),
-                    ),
-                    SdVerticalSpacingV5(value: SdSpacingV5.s16),
-                  ],
-                  Container(
-                    decoration: card,
-                    padding: pad,
-                    child: DetailsSection(product: product),
-                  ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
-                  Container(
-                    decoration: card,
-                    padding: pad,
-                    child: ReviewsSection(product: product),
-                  ),
-                ],
-              ),
-            ),
+            ],
           ),
         ),
         SliverToBoxAdapter(
           child: RelatedProductsSection(productId: product.id),
         ),
-        SliverToBoxAdapter(child: SdVerticalSpacingV5(value: SdSpacingV5.s32)),
+        SliverToBoxAdapter(child: SizedBox(height: SDSpacingConstant.h32)),
       ],
     );
   }
@@ -280,22 +259,22 @@ class _Skeleton extends StatelessWidget {
       padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        SkeletonBox(
+        SDSkeleton(
           height: width / UIConstants.productImageAspect * 0.92,
           radius: 0,
         ),
         Padding(
-          padding: EdgeInsets.all(SdSpacingV5.s16),
+          padding: EdgeInsets.all(SDSpacingConstant.r16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SkeletonBox(width: 120),
-              SdVerticalSpacingV5(value: SdSpacingV5.s12),
-              const SkeletonBox(height: SdSpacingV5.s24, width: 240),
-              SdVerticalSpacingV5(value: SdSpacingV5.s12),
-              const SkeletonBox(height: SdSpacingV5.s20, width: 96),
-              SdVerticalSpacingV5(value: SdSpacingV5.s24),
-              const SkeletonBox(height: 120, radius: UIConstants.cardRadius),
+              SDSkeleton(width: 120, height: SDSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h12),
+              SDSkeleton(height: SDSpacingConstant.h24, width: 240),
+              SizedBox(height: SDSpacingConstant.h12),
+              SDSkeleton(height: SDSpacingConstant.h20, width: 96),
+              SizedBox(height: SDSpacingConstant.h24),
+              SDSkeleton(height: 120, radius: UIConstants.cardRadius),
             ],
           ),
         ),
