@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
 import 'package:tuku_shop/src/features/product/presentation/product_detail/variant_section/variant_selection_controller.dart';
@@ -55,11 +55,13 @@ class _ProductGalleryState extends State<ProductGallery> {
             controller: _pageController,
             itemCount: _images.length,
             onPageChanged: (page) => setState(() => _page = page),
-            itemBuilder: (context, index) => CatalogImage(path: _images[index]),
+            itemBuilder: (context, index) {
+              return CatalogImage(path: _images[index]);
+            },
           ),
           if (_images.length > 1)
             Positioned(
-              bottom: SdSpacingV5.s24,
+              bottom: SDSpacingConstant.h24,
               left: 0,
               right: 0,
               child: Row(
@@ -68,14 +70,20 @@ class _ProductGalleryState extends State<ProductGallery> {
                   for (var i = 0; i < _images.length; i++)
                     AnimatedContainer(
                       duration: UIConstants.navFast,
-                      margin: EdgeInsets.symmetric(horizontal: SdSpacingV5.s2),
-                      width: i == _page ? SdSpacingV5.s18 : SdSpacingV5.s6,
-                      height: SdSpacingV5.s6,
+                      margin: EdgeInsets.symmetric(
+                        horizontal: SDSpacingConstant.w2,
+                      ),
+                      width: i == _page
+                          ? SDSpacingConstant.w20
+                          : SDSpacingConstant.w6,
+                      height: SDSpacingConstant.h6,
                       decoration: BoxDecoration(
-                        color: SdColorsV5.white.withValues(
+                        color: AppColors.white.withValues(
                           alpha: i == _page ? 1 : 0.6,
                         ),
-                        borderRadius: BorderRadius.circular(SdSpacingV5.s6),
+                        borderRadius: BorderRadius.circular(
+                          SDSpacingConstant.r6,
+                        ),
                       ),
                     ),
                 ],

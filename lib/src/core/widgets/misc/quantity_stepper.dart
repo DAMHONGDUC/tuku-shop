@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// − value + with 36 pt targets; ends disable at [min] and [max].
@@ -19,7 +19,7 @@ class QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     Widget button(IconData icon, bool enabled, int next, String label) {
       return Semantics(
@@ -28,15 +28,13 @@ class QuantityStepper extends StatelessWidget {
         label: label,
         child: InkWell(
           onTap: enabled ? () => onChanged(next) : null,
-          borderRadius: BorderRadius.circular(SdSpacingV5.s8),
+          borderRadius: BorderRadius.circular(SDSpacingConstant.r8),
           child: SizedBox.square(
-            dimension: SdSpacingV5.s36,
+            dimension: SDSpacingConstant.r36,
             child: Icon(
               icon,
-              size: SdSpacingV5.s16,
-              color: enabled
-                  ? colors.textDefault
-                  : colors.textSubTitle.withValues(alpha: 0.4),
+              size: SDSpacingConstant.r16,
+              color: enabled ? colors.ink : colors.muted.withValues(alpha: 0.4),
             ),
           ),
         ),
@@ -45,22 +43,19 @@ class QuantityStepper extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: colors.borderDefault),
-        borderRadius: BorderRadius.circular(SdSpacingV5.s10),
+        border: Border.all(color: colors.line),
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           button(Icons.remove, value > min, value - 1, '−'),
           SizedBox(
-            width: SdSpacingV5.s28,
+            width: SDSpacingConstant.w28,
             child: Text(
               '$value',
               textAlign: TextAlign.center,
-              style: SdTextStyleV5.body14().wSemiBold().copyWith(
-                color: colors.textDefault,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: SDTextStyle.amount(colors),
             ),
           ),
           button(Icons.add, value < max, value + 1, '+'),
