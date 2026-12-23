@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
@@ -76,85 +76,74 @@ class _ViewState extends State<_View> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
 
     return BlocListener<ShopHeaderController, ShopHeaderState>(
       listenWhen: (a, b) => b.failureCount > a.failureCount,
-      listener: (context, _) => AppToast.of(
-        context,
-      ).show(loc.shop_follow_failed, type: AppToastType.error),
+      listener: (context, _) => SDNotice(
+        message: loc.shop_follow_failed,
+        kind: SDNoticeKind.error,
+      ).show(context),
       child: DefaultTabController(
         length: 3,
         child: Scaffold(
-          backgroundColor: colors.pageDefault,
+          backgroundColor: colors.background,
           body: NestedScrollView(
             controller: _scroll,
             headerSliverBuilder: (context, _) => [
               ValueListenableBuilder<bool>(
                 valueListenable: _collapsed,
-                builder: (context, collapsed, _) => SliverAppBar(
-                  pinned: true,
-                  // Light status bar icons over the dark cover.
-                  systemOverlayStyle: collapsed
-                      ? null
-                      : SystemUiOverlayStyle.light,
-                  expandedHeight: ShopHeader.coverHeight,
-                  backgroundColor: colors.pageDefault,
-                  surfaceTintColor: SdColorsV5.transparent,
-                  elevation: 0,
-                  scrolledUnderElevation: 0,
-                  centerTitle: true,
-                  leading: Center(
-                    child: AppIconButton(
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      label: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
-                      style: collapsed
-                          ? AppIconButtonStyle.plain
-                          : AppIconButtonStyle.floating,
-                      onTap: () => Navigator.of(context).maybePop(),
+                builder: (context, collapsed, _) {
+                  return SliverAppBar(
+                    pinned: true,
+                    // Light status bar icons over the dark cover.
+                    systemOverlayStyle: collapsed
+                        ? null
+                        : SystemUiOverlayStyle.light,
+                    expandedHeight: ShopHeader.coverHeight,
+                    backgroundColor: colors.background,
+                    surfaceTintColor: Colors.transparent,
+                    elevation: 0,
+                    scrolledUnderElevation: 0,
+                    centerTitle: true,
+                    leadingWidth: AppBackButton.slotWidth,
+                    leading: const AppBackButton(),
+                    title: collapsed
+                        ? BlocSelector<
+                            ShopHeaderController,
+                            ShopHeaderState,
+                            String
+                          >(
+                            selector: (s) => s.seller?.name ?? '',
+                            builder: (context, name) {
+                              return Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: SDTextStyle.bodyStrong(colors),
+                              );
+                            },
+                          )
+                        : null,
+                    actionsPadding: EdgeInsets.only(
+                      right: SDSpacingConstant.w16,
                     ),
-                  ),
-                  title: collapsed
-                      ? BlocSelector<
-                          ShopHeaderController,
-                          ShopHeaderState,
-                          String
-                        >(
-                          selector: (s) => s.seller?.name ?? '',
-                          builder: (context, name) => Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: SdTextStyleV5.heading16()
-                                .wColor(colors.textDefault)
-                                .wDisplay(),
-                          ),
-                        )
-                      : null,
-                  actionsPadding: EdgeInsets.only(right: SdSpacingV5.s8),
-                  actions: [
-                    CartActionButton(
-                      style: collapsed
-                          ? AppIconButtonStyle.plain
-                          : AppIconButtonStyle.floating,
+                    actions: [const CartActionButton()],
+                    flexibleSpace: FlexibleSpaceBar(
+                      collapseMode: CollapseMode.pin,
+                      background: ShopHeader(sellerId: widget.sellerId),
                     ),
-                  ],
-                  flexibleSpace: FlexibleSpaceBar(
-                    collapseMode: CollapseMode.pin,
-                    background: ShopHeader(sellerId: widget.sellerId),
-                  ),
-                ),
+                  );
+                },
               ),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _TabsHeader(
-                  color: colors.pageDefault,
+                  color: colors.background,
                   tabs: TabBar(
-                    labelStyle: SdTextStyleV5.body14().wSemiBold(),
-                    unselectedLabelStyle: SdTextStyleV5.body14(),
+                    labelStyle: SDTextStyle.bodyStrong(colors),
+                    unselectedLabelStyle: SDTextStyle.body(colors),
                     labelColor: colors.primary,
                     indicatorColor: colors.primary,
                     indicatorSize: TabBarIndicatorSize.label,
@@ -194,8 +183,9 @@ class _TabsHeader extends SliverPersistentHeaderDelegate {
   double get maxExtent => tabs.preferredSize.height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
-      ColoredBox(color: color, child: tabs);
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    return ColoredBox(color: color, child: tabs);
+  }
 
   @override
   bool shouldRebuild(_TabsHeader old) => old.color != color;
@@ -216,8 +206,11 @@ class _ShopTab extends StatelessWidget {
 
     return ListView(
       padding: EdgeInsets.only(
-        top: SdSpacingV5.s8,
-        bottom: BottomActionBar.bottomGap(context) + SdSpacingV5.s16,
+        top: SDSpacingConstant.h8,
+        bottom:
+            MediaQuery.viewPaddingOf(context).bottom +
+            SDDimension.bottomEdge +
+            SDSpacingConstant.h16,
       ),
       children: [
         _ShopStrip(
@@ -283,20 +276,20 @@ class _ShopStrip extends StatelessWidget {
         builder: (context, state) {
           if (state.isEmpty) return const SizedBox.shrink();
           return Padding(
-            padding: EdgeInsets.only(top: SdSpacingV5.s16),
+            padding: EdgeInsets.only(top: SDSpacingConstant.h16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+                  padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
                   child: SectionHeader(
                     title: title,
-                    actionText: context.loc.common_see_all,
-                    onActionTap: () => context.push(seeAll),
+                    actionLabel: context.loc.common_see_all,
+                    onAction: () => context.push(seeAll),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(left: SdSpacingV5.s16),
+                Padding(
+                  padding: EdgeInsets.only(left: SDDimension.gutter),
                   child: ProductStripSection(),
                 ),
               ],
@@ -324,39 +317,41 @@ class _ProductsTab extends StatelessWidget {
             child: BlocBuilder<ProductListController, ProductListState>(
               buildWhen: (a, b) =>
                   a.query != b.query || a.totalRecord != b.totalRecord,
-              builder: (context, state) => Padding(
-                padding: EdgeInsets.only(top: SdSpacingV5.s12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SortChips(
-                      sort: state.query.sort,
-                      onSaleOnly: state.query.onSaleOnly,
-                      onSortChanged: controller.changeSort,
-                      onSaleToggled: controller.toggleOnSaleOnly,
-                    ),
-                    Padding(
-                      padding: EdgeInsets.all(SdSpacingV5.s16),
-                      child: Text(
-                        state.status == ProductListStatus.loaded
-                            ? context.loc.products_count(state.totalRecord)
-                            : ' ',
-                        style: SdTextStyleV5.body12().wColor(
-                          context.colorTheme.textSubTitle,
+              builder: (context, state) {
+                return Padding(
+                  padding: EdgeInsets.only(top: SDSpacingConstant.h12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SortChips(
+                        sort: state.query.sort,
+                        onSaleOnly: state.query.onSaleOnly,
+                        onSortChanged: controller.changeSort,
+                        onSaleToggled: controller.toggleOnSaleOnly,
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(SDSpacingConstant.r16),
+                        child: Text(
+                          state.status == ProductListStatus.loaded
+                              ? context.loc.products_count(state.totalRecord)
+                              : ' ',
+                          style: SDTextStyle.caption(context.palette),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              SdSpacingV5.s16,
+              SDDimension.gutter,
               0,
-              SdSpacingV5.s16,
-              BottomActionBar.bottomGap(context) + SdSpacingV5.s16,
+              SDDimension.gutter,
+              (MediaQuery.viewPaddingOf(context).bottom +
+                      SDDimension.bottomEdge) +
+                  SDSpacingConstant.h16,
             ),
             sliver: const ProductGridSection.sliver(),
           ),
@@ -374,92 +369,94 @@ class _CategoriesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final shopName = context.select<ShopHeaderController, String>(
       (c) => c.state.seller?.name ?? '',
     );
 
     return BlocBuilder<ShopCategoriesController, ShopCategoriesState>(
-      builder: (context, state) => switch (state.status) {
-        ShopCategoriesStatus.loading => ListView(
-          padding: EdgeInsets.all(SdSpacingV5.s16),
-          children: const [
-            ListSkeleton(leading: ListSkeletonLeading.avatar, divided: true),
-          ],
-        ),
-        ShopCategoriesStatus.error => ListView(
-          padding: EdgeInsets.all(SdSpacingV5.s16),
-          children: [
-            SectionError(
-              onRetry: () =>
-                  context.read<ShopCategoriesController>().load(sellerId),
+      builder: (context, state) {
+        return switch (state.status) {
+          ShopCategoriesStatus.loading => ListView(
+            padding: EdgeInsets.symmetric(
+              horizontal: SDDimension.gutter,
+              vertical: SDSpacingConstant.h16,
             ),
-          ],
-        ),
-        ShopCategoriesStatus.loaded => ListView.separated(
-          padding: EdgeInsets.only(
-            top: SdSpacingV5.s8,
-            bottom: BottomActionBar.bottomGap(context) + SdSpacingV5.s16,
+            children: const [
+              ListSkeleton(leading: ListSkeletonLeading.avatar, divided: true),
+            ],
           ),
-          itemCount: state.items.length,
-          separatorBuilder: (_, _) => SdDividerV5(
-            indent: SdSpacingV5.s16 + SdSpacingV5.s48 + SdSpacingV5.s12,
-            color: colors.borderDefault,
+          ShopCategoriesStatus.error => ListView(
+            padding: EdgeInsets.symmetric(
+              horizontal: SDDimension.gutter,
+              vertical: SDSpacingConstant.h16,
+            ),
+            children: [
+              SectionError(
+                onRetry: () =>
+                    context.read<ShopCategoriesController>().load(sellerId),
+              ),
+            ],
           ),
-          itemBuilder: (context, i) {
-            final (:category, :count) = state.items[i];
-            return InkWell(
-              onTap: () => context.push(
-                ProductRoutes.productListLocation(
-                  title: '$shopName · ${category.name}',
-                  categoryId: category.id,
-                  sellerId: sellerId,
+          ShopCategoriesStatus.loaded => ListView.separated(
+            padding: EdgeInsets.only(
+              top: SDSpacingConstant.h8,
+              bottom:
+                  MediaQuery.viewPaddingOf(context).bottom +
+                  SDDimension.bottomEdge +
+                  SDSpacingConstant.h16,
+            ),
+            itemCount: state.items.length,
+            separatorBuilder: (_, _) {
+              return const SDDivider();
+            },
+            itemBuilder: (context, i) {
+              final (:category, :count) = state.items[i];
+              return InkWell(
+                onTap: () => context.push(
+                  ProductRoutes.productListLocation(
+                    title: '$shopName · ${category.name}',
+                    categoryId: category.id,
+                    sellerId: sellerId,
+                  ),
                 ),
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: SdSpacingV5.s16,
-                  vertical: SdSpacingV5.s12,
-                ),
-                child: Row(
-                  children: [
-                    ClipOval(
-                      child: SizedBox.square(
-                        dimension: SdSpacingV5.s48,
-                        child: CatalogImage(path: category.imageUrl),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: SDDimension.gutter,
+                    vertical: SDSpacingConstant.h12,
+                  ),
+                  child: Row(
+                    children: [
+                      ClipOval(
+                        child: SizedBox.square(
+                          dimension: SDSpacingConstant.r48,
+                          child: CatalogImage(path: category.imageUrl),
+                        ),
                       ),
-                    ),
-                    SdHorizontalSpacingV5(value: SdSpacingV5.s12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            category.name,
-                            style: SdTextStyleV5.body14().wSemiBold().wColor(
-                              colors.textDefault,
+                      SizedBox(width: SDSpacingConstant.w12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              category.name,
+                              style: SDTextStyle.bodyStrong(colors),
                             ),
-                          ),
-                          Text(
-                            context.loc.products_count(count),
-                            style: SdTextStyleV5.body12().wColor(
-                              colors.textSubTitle,
+                            Text(
+                              context.loc.products_count(count),
+                              style: SDTextStyle.caption(colors),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    SdIconV5(
-                      iconData: Icons.chevron_right_rounded,
-                      iconSize: SdSpacingV5.s20,
-                      color: colors.iconSecondary,
-                    ),
-                  ],
+                      SDIcon(Icons.chevron_right_rounded, color: colors.muted),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
-        ),
+              );
+            },
+          ),
+        };
       },
     );
   }
