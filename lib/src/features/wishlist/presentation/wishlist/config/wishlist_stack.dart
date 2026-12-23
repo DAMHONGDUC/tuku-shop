@@ -1,13 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 import '../wishlist_screen.dart';
 
 class WishlistStack {
   static final List<GoRoute> routes = [
-    SdGoRouteV5(
+    AppGoRoute(
       path: WishlistRoutes.wishlist.path,
       parentNavigatorKey: kRootNavigatorKey,
       name: WishlistRoutes.wishlist.name,
