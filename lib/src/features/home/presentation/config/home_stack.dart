@@ -1,20 +1,19 @@
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/home/presentation/home_screen.dart';
 import 'package:tuku_shop/src/features/product/presentation/search_screen/search_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
 
 class HomeStack {
   static final List<GoRoute> routes = [
-    SdGoRouteV5(
+    AppGoRoute(
       path: HomeRoutes.home.path,
       name: HomeRoutes.home.name,
       builder: (BuildContext context, GoRouterState state) {
         return const HomeScreen();
       },
       routes: <RouteBase>[
-        SdGoRouteV5(
+        AppGoRoute(
           path: HomeRoutes.search.path,
           name: HomeRoutes.search.name,
           parentNavigatorKey: kRootNavigatorKey,

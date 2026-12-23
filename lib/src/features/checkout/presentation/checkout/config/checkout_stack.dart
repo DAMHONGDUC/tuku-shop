@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/checkout/presentation/order_success/order_success_screen.dart';
 
@@ -8,7 +7,7 @@ import '../checkout_screen.dart';
 
 class CheckoutStack {
   static final List<GoRoute> routes = [
-    SdGoRouteV5(
+    AppGoRoute(
       path: CheckoutRoutes.checkout.path,
       name: CheckoutRoutes.checkout.name,
       parentNavigatorKey: kRootNavigatorKey,
@@ -21,7 +20,7 @@ class CheckoutStack {
         );
       },
     ),
-    SdGoRouteV5(
+    AppGoRoute(
       path: CheckoutRoutes.orderSuccess.path,
       name: CheckoutRoutes.orderSuccess.name,
       parentNavigatorKey: kRootNavigatorKey,
