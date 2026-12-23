@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/auth/domain/domain.dart';
-import 'package:tuku_shop/src/features/auth/presentation/login/components/login_text_field.dart';
 
 import 'register_controller.dart';
 
@@ -56,49 +55,47 @@ class _ViewState extends State<_View> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
 
     return BlocConsumer<RegisterController, RegisterState>(
       listener: (context, state) {
         if (state.user != null) context.go(HomeRoutes.home.fullPath);
         if (state.emailTaken || state.failed) {
-          AppToast.of(context).show(
-            state.emailTaken
+          SDNotice(
+            message: state.emailTaken
                 ? loc.register_email_taken
                 : loc.login_error_unknown,
-            type: AppToastType.error,
-          );
+            kind: SDNoticeKind.error,
+          ).show(context);
         }
       },
       builder: (context, state) {
         String? error(RegisterField f, String message) =>
             state.errors.contains(f) ? message : null;
 
-        return SdKeyboardDismisserV5(
+        return SDKeyboardDismiss(
           child: Scaffold(
-            backgroundColor: colors.pageDefault,
+            backgroundColor: colors.background,
             appBar: AppTopBar(showCart: false),
             body: SafeArea(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
-                  SdSpacingV5.s24,
-                  SdSpacingV5.s8,
-                  SdSpacingV5.s24,
-                  SdSpacingV5.s24,
+                  SDDimension.gutter,
+                  SDSpacingConstant.h8,
+                  SDDimension.gutter,
+                  SDSpacingConstant.h24,
                 ),
                 children: [
-                  Text(
-                    loc.register_title,
-                    style: SdTextStyleV5.heading24().wColor(colors.textDefault),
-                  ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s8),
+                  Text(loc.register_title, style: SDTextStyle.title(colors)),
+                  SizedBox(height: SDSpacingConstant.h8),
                   Text(
                     loc.register_subtitle,
-                    style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
+                    style: SDTextStyle.body(colors)
+                        .copyWith(color: colors.muted),
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s32),
-                  LoginTextField(
+                  SizedBox(height: SDSpacingConstant.h32),
+                  SDTextField(
                     controller: _name,
                     label: loc.address_full_name,
                     hint: 'Linh Nguyen',
@@ -110,8 +107,8 @@ class _ViewState extends State<_View> {
                       loc.address_field_invalid,
                     ),
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
-                  LoginTextField(
+                  SizedBox(height: SDSpacingConstant.h16),
+                  SDTextField(
                     controller: _email,
                     label: loc.login_email_label,
                     hint: loc.login_email_hint,
@@ -124,8 +121,8 @@ class _ViewState extends State<_View> {
                       loc.login_error_email_invalid,
                     ),
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
-                  LoginTextField(
+                  SizedBox(height: SDSpacingConstant.h16),
+                  SDTextField(
                     controller: _password,
                     label: loc.login_password_label,
                     hint: loc.register_password_hint,
@@ -139,39 +136,37 @@ class _ViewState extends State<_View> {
                       loc.register_password_short,
                     ),
                     suffix: IconButton(
+                      tooltip: loc.login_password_label,
                       icon: Icon(
                         _obscure
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: colors.iconSecondary,
+                        color: colors.muted,
                       ),
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s32),
-                  AppButton(
+                  SizedBox(height: SDSpacingConstant.h32),
+                  SDButton(
                     label: loc.register_button,
-                    isLoading: state.isSubmitting,
-                    onTap: _submit,
+                    onPressed: _submit,
+                    busy: state.isSubmitting,
                   ),
-                  SdVerticalSpacingV5(value: SdSpacingV5.s16),
+                  SizedBox(height: SDSpacingConstant.h16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: SDSpacingConstant.w12,
                     children: [
                       Text(
                         loc.register_have_account,
-                        style: SdTextStyleV5.body14().wColor(
-                          colors.textSubTitle,
-                        ),
+                        style: SDTextStyle.body(colors)
+                            .copyWith(color: colors.muted),
                       ),
-                      TextButton(
+                      SDButton(
+                        label: loc.login_button,
+                        size: SDButtonSize.small,
+                        variant: SDButtonVariant.secondary,
                         onPressed: () => context.pop(),
-                        child: Text(
-                          loc.login_button,
-                          style: SdTextStyleV5.body14().wSemiBold().wColor(
-                            colors.primary,
-                          ),
-                        ),
                       ),
                     ],
                   ),
