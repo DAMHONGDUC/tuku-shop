@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/category/domain/domain.dart';
 
@@ -18,42 +18,39 @@ class CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: Pressable(
-        onTap: () => openCategory(context, category),
-        child: SizedBox(
-          width: UIConstants.categoriesCardWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: UIConstants.categoriesImageWidth,
-                height: UIConstants.categoriesImageHeight,
-                padding: EdgeInsets.all(SdSpacingV5.s2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: context.colorTheme.borderDefault),
-                ),
-                child: ClipOval(
-                  child: ColoredBox(
-                    color: context.colorTheme.cardOnSurface,
-                    child: CatalogImage(path: category.imageUrl),
-                  ),
+    return SDPressableScale(
+      label: category.name,
+      onTap: () => openCategory(context, category),
+      child: SizedBox(
+        width: UIConstants.categoriesCardWidth,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: UIConstants.categoriesImageWidth,
+              height: UIConstants.categoriesImageHeight,
+              padding: EdgeInsets.all(SDSpacingConstant.r3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: context.palette.line),
+              ),
+              child: ClipOval(
+                child: ColoredBox(
+                  color: context.palette.chip,
+                  child: CatalogImage(path: category.imageUrl),
                 ),
               ),
-              SdVerticalSpacingV5(value: SdSpacingV5.s8),
-              Text(
-                category.name,
-                style: SdTextStyleV5.body12().wColor(
-                  context.colorTheme.textDefault,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+            ),
+            SizedBox(height: SDSpacingConstant.h8),
+            Text(
+              category.name,
+              style: SDTextStyle.caption(context.palette)
+                  .copyWith(color: context.palette.ink),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
       ),
     );
@@ -69,63 +66,45 @@ class CategoryGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
-    return Material(
-      color: colors.cardDefault,
-      borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => openCategory(context, category),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -SdSpacingV5.s8,
-              bottom: -SdSpacingV5.s8,
-              width: 84,
-              height: 104,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(UIConstants.imageRadius),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.boxShadowDefault,
-                      blurRadius: SdSpacingV5.s14,
-                      offset: const Offset(0, SdSpacingV5.s6),
-                    ),
-                  ],
-                ),
-                child: CatalogImage(
-                  path: category.imageUrl,
-                  borderRadius: UIConstants.imageRadius,
-                ),
-              ),
+    return SDCard(
+      color: colors.chip,
+      onTap: () => openCategory(context, category),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -SDSpacingConstant.w8,
+            bottom: -SDSpacingConstant.h8,
+            width: 84,
+            height: 104,
+            child: CatalogImage(
+              path: category.imageUrl,
+              borderRadius: UIConstants.imageRadius,
             ),
-            Padding(
-              padding: EdgeInsets.all(SdSpacingV5.s12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 96,
-                    child: Text(
-                      category.name,
-                      maxLines: 2,
-                      style: SdTextStyleV5.heading16()
-                          .wColor(colors.textDefault)
-                          .wDisplay(),
-                    ),
+          ),
+          Padding(
+            padding: EdgeInsets.all(SDSpacingConstant.r12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 96,
+                  child: Text(
+                    category.name,
+                    maxLines: 2,
+                    style: SDTextStyle.bodyStrong(colors),
                   ),
-                  const Spacer(),
-                  Text(
-                    context.loc.common_items_count(category.numOfProduct),
-                    style: SdTextStyleV5.body12().wColor(colors.textSubTitle),
-                  ),
-                ],
-              ),
+                ),
+                const Spacer(),
+                Text(
+                  context.loc.common_items_count(category.numOfProduct),
+                  style: SDTextStyle.caption(colors),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
