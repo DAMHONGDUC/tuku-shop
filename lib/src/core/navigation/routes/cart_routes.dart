@@ -1,7 +1,7 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class CartRoutes {
-  static const SdRouterV5 cart = SdRouterV5(
+  static const AppRoute cart = AppRoute(
     name: 'cart',
     path: '/cart',
     fullPath: '/cart',
