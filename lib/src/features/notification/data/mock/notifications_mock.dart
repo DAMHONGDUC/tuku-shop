@@ -1,7 +1,7 @@
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/notification/data/models/notification_category_model.dart';
 import 'package:tuku_shop/src/features/notification/data/models/notification_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NotificationsMock {
   static List<NotificationCategoryModel> generateMockCategories() {

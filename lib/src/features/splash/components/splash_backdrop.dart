@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// The app icon's purple gradient, with two soft glows drifting across it
