@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -70,6 +71,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_retry => 'Retry';
+
+  @override
+  String get common_play => 'Play';
+
+  @override
+  String get common_pause => 'Pause';
 
   @override
   String get common_load_failed =>

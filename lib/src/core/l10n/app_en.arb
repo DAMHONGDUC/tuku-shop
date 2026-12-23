@@ -21,6 +21,8 @@
     "login_error_unknown": "Something went wrong. Please try again",
     "logout_failed": "Could not log out. Please try again",
     "common_retry": "Retry",
+    "common_play": "Play",
+    "common_pause": "Pause",
     "common_load_failed": "Couldn't load this. Check your connection and try again.",
     "common_see_all": "See all",
     "common_items_count": "{count} items",
