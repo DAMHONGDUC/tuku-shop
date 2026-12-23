@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/address/domain/domain.dart';
@@ -69,16 +69,17 @@ class _FormState extends State<_Form> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final loc = context.loc;
 
     return BlocConsumer<AddressFormController, AddressFormState>(
       listener: (context, state) {
         if (state.saved != null) context.pop(true);
         if (state.saveFailed) {
-          AppToast.of(
-            context,
-          ).show(loc.address_save_failed, type: AppToastType.error);
+          SDNotice(
+            message: loc.address_save_failed,
+            kind: SDNoticeKind.error,
+          ).show(context);
         }
       },
       builder: (context, state) {
@@ -92,33 +93,20 @@ class _FormState extends State<_Form> {
           TextInputType? keyboard,
         }) {
           return Padding(
-            padding: EdgeInsets.only(bottom: SdSpacingV5.s12),
-            child: TextField(
+            padding: EdgeInsets.only(bottom: SDSpacingConstant.h12),
+            child: SDTextField(
+              label: label,
               controller: controller,
               keyboardType: keyboard,
               textInputAction: TextInputAction.next,
-              style: SdTextStyleV5.body14().wColor(colors.textDefault),
-              decoration: InputDecoration(
-                labelText: label,
-                errorText: error(f),
-                filled: true,
-                fillColor: colors.cardDefault,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(SdSpacingV5.s12),
-                  borderSide: BorderSide(color: colors.borderDefault),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(SdSpacingV5.s12),
-                  borderSide: BorderSide(color: colors.borderDefault),
-                ),
-              ),
+              errorText: error(f),
             ),
           );
         }
 
-        return SdKeyboardDismisserV5(
+        return SDKeyboardDismiss(
           child: Scaffold(
-            backgroundColor: colors.pageDefault,
+            backgroundColor: colors.background,
             appBar: AppTopBar(
               title: widget.address == null
                   ? loc.address_add
@@ -126,20 +114,23 @@ class _FormState extends State<_Form> {
               showCart: false,
             ),
             body: ListView(
-              padding: EdgeInsets.all(SdSpacingV5.s16),
+              padding: EdgeInsets.symmetric(
+                horizontal: SDDimension.gutter,
+                vertical: SDSpacingConstant.h16,
+              ),
               children: [
                 Wrap(
-                  spacing: SdSpacingV5.s8,
+                  spacing: SDSpacingConstant.w8,
                   children: [
                     for (final label in ['Home', 'Office', 'Other'])
-                      AppChip(
+                      SDChoiceChip(
                         label: label,
                         selected: _label == label,
                         onTap: () => setState(() => _label = label),
                       ),
                   ],
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s16),
+                SizedBox(height: SDSpacingConstant.h16),
                 field(loc.address_full_name, _name, AddressField.fullName),
                 field(
                   loc.address_phone,
@@ -158,7 +149,7 @@ class _FormState extends State<_Form> {
                         AddressField.state,
                       ),
                     ),
-                    SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+                    SizedBox(width: SDSpacingConstant.w12),
                     Expanded(
                       child: field(
                         loc.address_postal_code,
@@ -168,21 +159,22 @@ class _FormState extends State<_Form> {
                     ),
                   ],
                 ),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  value: _isDefault,
-                  activeTrackColor: colors.primary,
-                  onChanged: (v) => setState(() => _isDefault = v),
-                  title: Text(
-                    loc.address_make_default,
-                    style: SdTextStyleV5.body14().wColor(colors.textDefault),
+                SDCard(
+                  child: SDRow(
+                    label: loc.address_make_default,
+                    emphasized: true,
+                    trailing: SDSwitch(
+                      value: _isDefault,
+                      semanticLabel: loc.address_make_default,
+                      onChanged: (bool on) => setState(() => _isDefault = on),
+                    ),
                   ),
                 ),
-                SdVerticalSpacingV5(value: SdSpacingV5.s16),
-                AppButton(
+                SizedBox(height: SDSpacingConstant.h16),
+                SDButton(
                   label: loc.address_save,
-                  isLoading: state.isSaving,
-                  onTap: _save,
+                  onPressed: _save,
+                  busy: state.isSaving,
                 ),
               ],
             ),
