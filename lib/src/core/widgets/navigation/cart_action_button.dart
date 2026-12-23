@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 
 /// The cart's item count for every screen below it. The app root feeds it
@@ -22,9 +23,7 @@ typedef CartLanding = ({Rect rect, VoidCallback bump});
 /// The bag icon with its live count; opens the cart screen. Bumps when a
 /// product flies into it.
 class CartActionButton extends StatefulWidget {
-  const CartActionButton({super.key, this.style = AppIconButtonStyle.plain});
-
-  final AppIconButtonStyle style;
+  const CartActionButton({super.key});
 
   /// Mounted buttons, oldest first.
   static final _mounted = <_CartActionButtonState>[];
@@ -94,12 +93,11 @@ class _CartActionButtonState extends State<CartActionButton>
   Widget build(BuildContext context) {
     return ScaleTransition(
       scale: _scale,
-      child: AppIconButton(
+      child: SDRoundButton(
         icon: Icons.shopping_bag_outlined,
         label: context.loc.cart_title,
-        style: widget.style,
-        badgeCount: CartCountScope.of(context),
         onTap: () => context.push(CartRoutes.cart.fullPath),
+        badge: CartCountScope.of(context),
       ),
     );
   }
