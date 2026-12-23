@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/presentation/favorites/favorite_product_tile.dart';
 import 'package:tuku_shop/src/features/product/presentation/product_list/product_list_controller.dart';
@@ -34,17 +34,20 @@ class ProductStripSection extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: loading ? 3 : state.items.length,
-            separatorBuilder: (_, _) =>
-                SdHorizontalSpacingV5(value: SdSpacingV5.s12),
-            itemBuilder: (context, index) => SizedBox(
-              width: _width,
-              child: loading
-                  ? const ProductTileSkeleton()
-                  : FadeSlideIn(
-                      index: index,
-                      child: FavoriteProductTile(product: state.items[index]),
-                    ),
-            ),
+            separatorBuilder: (_, _) {
+              return SizedBox(width: SDSpacingConstant.w12);
+            },
+            itemBuilder: (context, index) {
+              return SizedBox(
+                width: _width,
+                child: loading
+                    ? const ProductTileSkeleton()
+                    : FadeSlideIn(
+                        index: index,
+                        child: FavoriteProductTile(product: state.items[index]),
+                      ),
+              );
+            },
           ),
         );
       },

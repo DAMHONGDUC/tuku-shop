@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/chat/domain/domain.dart';
 
@@ -16,10 +16,10 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final mine = message.isMine;
-    const corner = Radius.circular(SdSpacingV5.s16);
-    const tail = Radius.circular(SdSpacingV5.s4);
+    final Radius corner = Radius.circular(SDSpacingConstant.r16);
+    final Radius tail = Radius.circular(SDSpacingConstant.r4);
 
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
@@ -34,11 +34,11 @@ class ChatBubble extends StatelessWidget {
           children: [
             Container(
               padding: EdgeInsets.symmetric(
-                horizontal: SdSpacingV5.s12,
-                vertical: SdSpacingV5.s10,
+                horizontal: SDSpacingConstant.w12,
+                vertical: SDSpacingConstant.h10,
               ),
               decoration: BoxDecoration(
-                color: mine ? colors.primary : colors.cardDefault,
+                color: mine ? colors.primary : colors.chip,
                 borderRadius: BorderRadius.only(
                   topLeft: corner,
                   topRight: corner,
@@ -48,16 +48,14 @@ class ChatBubble extends StatelessWidget {
               ),
               child: Text(
                 message.text,
-                style: SdTextStyleV5.body14()
-                    .wColor(mine ? colors.onPrimary : colors.textDefault)
-                    .copyWith(height: 1.4),
+                style: SDTextStyle.body(colors).copyWith(
+                  color: mine ? colors.onPrimary : colors.ink,
+                  height: 1.4,
+                ),
               ),
             ),
-            SdVerticalSpacingV5(value: SdSpacingV5.s2),
-            Text(
-              time(message.sentAt),
-              style: SdTextStyleV5.body10().wColor(colors.textSubTitle),
-            ),
+            SizedBox(height: SDSpacingConstant.h2),
+            Text(time(message.sentAt), style: SDTextStyle.note(colors)),
           ],
         ),
       ),

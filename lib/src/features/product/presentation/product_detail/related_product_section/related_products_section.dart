@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/presentation/favorites/favorite_product_tile.dart';
 
@@ -19,20 +19,18 @@ class RelatedProductsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+          padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
           child: Text(
             context.loc.pdp_related,
-            style: SdTextStyleV5.heading16().wColor(
-              context.colorTheme.textDefault,
-            ),
+            style: SDTextStyle.bodyStrong(context.palette),
           ),
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
+        SizedBox(height: SDSpacingConstant.h12),
         BlocBuilder<RelatedProductsController, RelatedProductsState>(
           builder: (context, state) {
             if (state is RelatedProductsErrorState) {
               return Padding(
-                padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+                padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
                 child: SectionError(
                   onRetry: () => context
                       .read<RelatedProductsController>()
@@ -46,17 +44,20 @@ class RelatedProductsSection extends StatelessWidget {
             return SizedBox(
               height: productTileExtent(_width),
               child: ListView.separated(
-                padding: EdgeInsets.symmetric(horizontal: SdSpacingV5.s16),
+                padding: EdgeInsets.symmetric(horizontal: SDDimension.gutter),
                 scrollDirection: Axis.horizontal,
                 itemCount: products?.length ?? 3,
-                separatorBuilder: (_, _) =>
-                    SdHorizontalSpacingV5(value: SdSpacingV5.s12),
-                itemBuilder: (context, index) => SizedBox(
-                  width: _width,
-                  child: products == null
-                      ? const ProductTileSkeleton()
-                      : FavoriteProductTile(product: products[index]),
-                ),
+                separatorBuilder: (_, _) {
+                  return SizedBox(width: SDSpacingConstant.w12);
+                },
+                itemBuilder: (context, index) {
+                  return SizedBox(
+                    width: _width,
+                    child: products == null
+                        ? const ProductTileSkeleton()
+                        : FavoriteProductTile(product: products[index]),
+                  );
+                },
               ),
             );
           },
