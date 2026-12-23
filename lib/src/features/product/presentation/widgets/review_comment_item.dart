@@ -1,7 +1,8 @@
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+import 'package:system_design_media/system_design_media.dart';
 
 const _kAssetsReviewSize = 100.0;
 
@@ -25,43 +26,35 @@ class ReviewCommentItem extends StatelessWidget {
             // User
             Text(
               review.userName,
-              style: SdTextStyleV5.body14().wSemiBold().wColor(
-                context.colorTheme.textDefault,
-              ),
+              style: SDTextStyle.bodyStrong(context.palette),
             ),
-            const SdHorizontalSpacingV5(xRatio: 0.5),
+            SizedBox(width: SDSpacingConstant.w6),
             // Rating
             Row(
-              children: List.generate(
-                5,
-                (index) => Icon(
+              children: List.generate(5, (index) {
+                return Icon(
                   index < review.rating.round()
                       ? Icons.star
                       : Icons.star_border,
-                  color: context.colorTheme.warning,
+                  color: context.palette.warning,
                   size: 14,
-                ),
-              ),
+                );
+              }),
             ),
             Spacer(),
             // Date
             Text(
-              SdDateTimeHelperV5.dateTimeToDDMMYY(review.createdAt),
-              style: SdTextStyleV5.body12().copyWith(
-                color: context.colorTheme.textSubTitle,
-              ),
+              AppFormat.date(review.createdAt),
+              style: SDTextStyle.caption(context.palette),
             ),
           ],
         ),
-        const SdVerticalSpacingV5(xRatio: 0.25),
+        SizedBox(height: SDSpacingConstant.h4),
 
         // Comment
-        Text(
-          review.comment,
-          style: SdTextStyleV5.body14().wColor(context.colorTheme.textDefault),
-        ),
+        Text(review.comment, style: SDTextStyle.body(context.palette)),
         if (review.colorName.isNotEmpty || review.size.isNotEmpty) ...[
-          const SizedBox(height: SdSpacingV5.s4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             context.loc.review_variation(
               [
@@ -69,55 +62,65 @@ class ReviewCommentItem extends StatelessWidget {
                 review.size,
               ].where((v) => v.isNotEmpty && v != 'One size').join(', '),
             ),
-            style: SdTextStyleV5.body12().wColor(
-              context.colorTheme.textSubTitle,
-            ),
+            style: SDTextStyle.caption(context.palette),
           ),
         ],
 
-        const SdVerticalSpacingV5(xRatio: 0.25),
+        SizedBox(height: SDSpacingConstant.h4),
 
         // Assets (max 2)
         if (review.assets.isNotEmpty) ...[
-          const SizedBox(height: SdSpacingV5.s4),
+          SizedBox(height: SDSpacingConstant.h4),
           SizedBox(
             height: _kAssetsReviewSize,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: review.assets.length,
-              separatorBuilder: (_, __) => SdHorizontalSpacingV5(),
+              separatorBuilder: (_, __) {
+                return const SDHorizontalSpacing();
+              },
               itemBuilder: (context, index) {
                 final asset = review.assets[index];
                 return GestureDetector(
                   onTap: () {
                     final items = review.assets
                         .map(
-                          (e) => SdPreviewMediaConfigV5(
+                          (e) => SDPreviewMediaConfig(
                             filePath: e.url,
                             isVideo: e.type == AssetType.video,
                             isAsset: e.url.contains('asset'),
                           ),
                         )
                         .toList();
-                    SdPreviewMediaViewV5.show(
-                      context: context,
+                    SDPreviewMedia(
                       items: items,
                       initialIndex: index,
-                    );
+                      closeLabel: MaterialLocalizations.of(context)
+                          .closeButtonTooltip,
+                      playLabel: context.loc.common_play,
+                      pauseLabel: context.loc.common_pause,
+                    ).show(context);
                   },
                   child: asset.type == AssetType.image
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(SdSpacingV5.s8),
-                          child: SdImageV5(
-                            imagePath: asset.url,
-                            width: _kAssetsReviewSize,
-                            height: _kAssetsReviewSize,
-                          ),
-                        )
-                      : SdVideoPlaceHolderV5(
-                          videoPath: asset.url,
+                      ? SDImage(
+                          image: SDPreviewMediaConfig(
+                            filePath: asset.url,
+                            isVideo: false,
+                            isAsset: asset.url.contains('asset'),
+                          ).image,
                           width: _kAssetsReviewSize,
                           height: _kAssetsReviewSize,
+                          radius: SDSpacingConstant.r8,
+                        )
+                      : SDVideoPlaceholder(
+                          config: SDPreviewMediaConfig(
+                            filePath: asset.url,
+                            isVideo: true,
+                            isAsset: asset.url.contains('asset'),
+                          ),
+                          width: _kAssetsReviewSize,
+                          height: _kAssetsReviewSize,
+                          radius: SDSpacingConstant.r8,
                         ),
                 );
               },
@@ -125,7 +128,7 @@ class ReviewCommentItem extends StatelessWidget {
           ),
         ],
 
-        if (!isLast) SdVerticalSpacingV5(),
+        if (!isLast) const SDVerticalSpacing(),
       ],
     );
   }

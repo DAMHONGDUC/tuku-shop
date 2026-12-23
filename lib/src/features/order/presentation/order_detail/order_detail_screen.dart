@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 import 'package:tuku_shop/src/features/order/domain/domain.dart';
@@ -32,50 +32,32 @@ class _View extends StatelessWidget {
 
   Future<void> _confirmCancel(BuildContext context) async {
     final controller = context.read<OrderDetailController>();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.loc.order_cancel_title),
-        content: Text(context.loc.order_cancel_message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(context.loc.order_cancel_keep),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(
-              context.loc.order_cancel_confirm,
-              style: TextStyle(color: context.colorTheme.sale),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) controller.cancel();
+    final ok = await SDConfirmDialog(
+      title: context.loc.order_cancel_title,
+      body: context.loc.order_cancel_message,
+      confirmLabel: context.loc.order_cancel_confirm,
+      cancelLabel: context.loc.order_cancel_keep,
+    ).show(context);
+    if (ok) controller.cancel();
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return BlocConsumer<OrderDetailController, OrderDetailState>(
       listenWhen: (a, b) => a.action != b.action,
       listener: (context, state) {
-        final toast = AppToast.of(context);
         switch (state.action) {
           case OrderAction.cancelled:
-            toast.show(
-              context.loc.order_cancelled_toast,
-              type: AppToastType.success,
-            );
+            SDNotice(message: context.loc.order_cancelled_toast).show(context);
           case OrderAction.reordered:
             context.push(CartRoutes.cart.fullPath);
           case OrderAction.cancelFailed || OrderAction.reorderFailed:
-            toast.show(
-              context.loc.common_load_failed,
-              type: AppToastType.error,
-            );
+            SDNotice(
+              message: context.loc.common_load_failed,
+              kind: SDNoticeKind.error,
+            ).show(context);
           default:
             break;
         }
@@ -83,11 +65,11 @@ class _View extends StatelessWidget {
       builder: (context, state) {
         final order = state.order;
         return Scaffold(
-          backgroundColor: colors.pageDefault,
+          backgroundColor: colors.background,
           appBar: AppTopBar(
             title: order == null ? context.loc.orders_title : '#${order.id}',
             actions: [
-              AppIconButton(
+              SDRoundButton(
                 icon: Icons.support_agent_rounded,
                 label: context.loc.support_title,
                 onTap: () => context.push(ChatRoutes.supportLocation()),
@@ -103,17 +85,20 @@ class _View extends StatelessWidget {
                 ),
           body: switch (state.status) {
             OrderDetailStatus.loading => ListView(
-              padding: EdgeInsets.all(SdSpacingV5.s16),
+              padding: EdgeInsets.symmetric(
+                horizontal: SDDimension.gutter,
+                vertical: SDSpacingConstant.h16,
+              ),
               children: [
-                const SkeletonBox(height: 72, radius: UIConstants.cardRadius),
-                SdVerticalSpacingV5(value: SdSpacingV5.s12),
-                const SkeletonBox(height: 180, radius: UIConstants.cardRadius),
-                SdVerticalSpacingV5(value: SdSpacingV5.s12),
-                const SkeletonBox(height: 120, radius: UIConstants.cardRadius),
+                SDSkeleton(height: 72, radius: UIConstants.cardRadius),
+                SizedBox(height: SDSpacingConstant.h12),
+                SDSkeleton(height: 180, radius: UIConstants.cardRadius),
+                SizedBox(height: SDSpacingConstant.h12),
+                SDSkeleton(height: 120, radius: UIConstants.cardRadius),
               ],
             ),
             OrderDetailStatus.error => Padding(
-              padding: EdgeInsets.all(SdSpacingV5.s16),
+              padding: EdgeInsets.all(SDSpacingConstant.r16),
               child: SectionError(
                 onRetry: () =>
                     context.read<OrderDetailController>().load(orderId),
@@ -134,24 +119,23 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final card = BoxDecoration(
-      color: colors.cardDefault,
-      borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-    );
-    final label = SdTextStyleV5.body12().wColor(colors.textSubTitle);
-    final value = SdTextStyleV5.body14().wColor(colors.textDefault);
+    final label = SDTextStyle.caption(colors);
+    final value = SDTextStyle.body(colors);
     final showEta =
         order.status != OrderStatus.cancelled &&
         order.status != OrderStatus.rolledBack &&
         order.status != OrderStatus.delivered;
 
     return ListView(
-      padding: EdgeInsets.all(SdSpacingV5.s16),
+      padding: EdgeInsets.symmetric(
+        horizontal: SDDimension.gutter,
+        vertical: SDSpacingConstant.h16,
+      ),
       children: [
         Container(
-          padding: EdgeInsets.all(SdSpacingV5.s16),
+          padding: EdgeInsets.all(SDSpacingConstant.r16),
           decoration: BoxDecoration(
             color: order.status.tone(context).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(UIConstants.cardRadius),
@@ -161,10 +145,10 @@ class _Body extends StatelessWidget {
             children: [
               Text(
                 order.status.headline(context),
-                style: SdTextStyleV5.heading16().wColor(colors.textDefault),
+                style: SDTextStyle.bodyStrong(colors),
               ),
               if (showEta) ...[
-                SdVerticalSpacingV5(value: SdSpacingV5.s4),
+                SizedBox(height: SDSpacingConstant.h4),
                 Text(
                   context.loc.order_eta(
                     DateFormat.MMMEd(locale).format(order.estimatedDelivery),
@@ -175,21 +159,19 @@ class _Body extends StatelessWidget {
             ],
           ),
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
-        Container(
-          decoration: card,
-          padding: EdgeInsets.all(SdSpacingV5.s16),
+        SizedBox(height: SDSpacingConstant.h12),
+        SDCard(
+          padding: EdgeInsets.all(SDSpacingConstant.r16),
           child: _Timeline(order: order),
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
-        Container(
-          decoration: card,
-          padding: EdgeInsets.all(SdSpacingV5.s16),
+        SizedBox(height: SDSpacingConstant.h12),
+        SDCard(
+          padding: EdgeInsets.all(SDSpacingConstant.r16),
           child: Column(
             children: [
               for (final item in order.items)
                 Padding(
-                  padding: EdgeInsets.only(bottom: SdSpacingV5.s12),
+                  padding: EdgeInsets.only(bottom: SDSpacingConstant.h12),
                   child: InkWell(
                     onTap: () => context.push(
                       ProductRoutes.productDetailLocation(item.productId),
@@ -200,9 +182,9 @@ class _Body extends StatelessWidget {
                           path: item.imageUrl,
                           width: 56,
                           height: 70,
-                          borderRadius: SdSpacingV5.s8,
+                          borderRadius: SDSpacingConstant.r8,
                         ),
-                        SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+                        SizedBox(width: SDSpacingConstant.w12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,28 +205,29 @@ class _Body extends StatelessWidget {
             ],
           ),
         ),
-        SdVerticalSpacingV5(value: SdSpacingV5.s12),
-        Container(
-          decoration: card,
-          padding: EdgeInsets.all(SdSpacingV5.s16),
+        SizedBox(height: SDSpacingConstant.h12),
+        SDCard(
+          padding: EdgeInsets.all(SDSpacingConstant.r16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(context.loc.checkout_ship_to, style: label),
-              SdVerticalSpacingV5(value: SdSpacingV5.s4),
+              SizedBox(height: SDSpacingConstant.h4),
               Text(
                 '${order.shipTo.fullName} · ${order.shipTo.phone}',
                 style: value,
               ),
               Text(order.shipTo.address, style: label),
-              SdVerticalSpacingV5(value: SdSpacingV5.s12),
+              SizedBox(height: SDSpacingConstant.h12),
               Text(context.loc.checkout_payment, style: label),
-              SdVerticalSpacingV5(value: SdSpacingV5.s4),
+              SizedBox(height: SDSpacingConstant.h4),
               Text(
                 '${order.paymentMethod} · ${order.shippingMethod}',
                 style: value,
               ),
-              SdDividerV5(height: SdSpacingV5.s24, color: colors.borderDefault),
+              SizedBox(height: SDSpacingConstant.h12),
+              const SDDivider(),
+              SizedBox(height: SDSpacingConstant.h12),
               _row(
                 context,
                 context.loc.cart_subtotal,
@@ -279,23 +262,23 @@ class _Body extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, String l, String v, {bool bold = false}) {
-    final colors = context.colorTheme;
-    final style = bold ? SdTextStyleV5.heading16() : SdTextStyleV5.body14();
+    final colors = context.palette;
+    final style = bold
+        ? SDTextStyle.bodyStrong(colors)
+        : SDTextStyle.body(colors);
     return Padding(
-      padding: EdgeInsets.only(bottom: SdSpacingV5.s4),
+      padding: EdgeInsets.only(bottom: SDSpacingConstant.h4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             l,
-            style: style.wColor(
-              bold ? colors.textDefault : colors.textSubTitle,
-            ),
+            style: style.copyWith(color: bold ? colors.ink : colors.muted),
           ),
           Text(
             v,
             style: style.copyWith(
-              color: colors.textDefault,
+              color: colors.ink,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -320,7 +303,7 @@ class _Timeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final reached = {for (final e in order.events) e.status: e.at};
     // A cancelled or returned order ends where it stopped.
@@ -338,20 +321,20 @@ class _Timeline extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: SdSpacingV5.s20,
+                  width: SDSpacingConstant.w20,
                   child: Column(
                     children: [
                       Container(
-                        width: SdSpacingV5.s14,
-                        height: SdSpacingV5.s14,
-                        margin: EdgeInsets.only(top: SdSpacingV5.s2),
+                        width: SDSpacingConstant.w14,
+                        height: SDSpacingConstant.h14,
+                        margin: EdgeInsets.only(top: SDSpacingConstant.h2),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: steps[i] == order.status
                               ? steps[i].tone(context)
                               : reached.containsKey(steps[i])
                               ? colors.success
-                              : colors.borderDefault,
+                              : colors.line,
                           boxShadow: steps[i] == order.status
                               ? [
                                   BoxShadow(
@@ -370,16 +353,16 @@ class _Timeline extends StatelessWidget {
                             width: 2,
                             color: reached.containsKey(steps[i + 1])
                                 ? colors.success
-                                : colors.borderDefault,
+                                : colors.line,
                           ),
                         ),
                     ],
                   ),
                 ),
-                SdHorizontalSpacingV5(value: SdSpacingV5.s12),
+                SizedBox(width: SDSpacingConstant.w12),
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.only(bottom: SdSpacingV5.s16),
+                    padding: EdgeInsets.only(bottom: SDSpacingConstant.h16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -387,20 +370,18 @@ class _Timeline extends StatelessWidget {
                           steps[i].label(context),
                           style:
                               (reached.containsKey(steps[i])
-                                      ? SdTextStyleV5.body14().wSemiBold()
-                                      : SdTextStyleV5.body14())
-                                  .wColor(
-                                    reached.containsKey(steps[i])
-                                        ? colors.textDefault
-                                        : colors.textSubTitle,
+                                      ? SDTextStyle.bodyStrong(colors)
+                                      : SDTextStyle.body(colors))
+                                  .copyWith(
+                                    color: reached.containsKey(steps[i])
+                                        ? colors.ink
+                                        : colors.muted,
                                   ),
                         ),
                         if (reached[steps[i]] case final at?)
                           Text(
                             DateFormat.MMMd(locale).add_Hm().format(at),
-                            style: SdTextStyleV5.body12().wColor(
-                              colors.textSubTitle,
-                            ),
+                            style: SDTextStyle.caption(colors),
                           ),
                       ],
                     ),
@@ -429,30 +410,22 @@ class _Dock extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.read<OrderDetailController>();
 
-    return BottomActionBar(
-      child: Row(
-        children: [
-          if (order.canCancel) ...[
-            Expanded(
-              child: AppButton(
-                label: context.loc.order_cancel,
-                style: AppButtonStyle.soft,
-                isLoading: action == OrderAction.cancelling,
-                onTap: onCancel,
-              ),
-            ),
-            SdHorizontalSpacingV5(value: SdSpacingV5.s12),
-          ],
-          Expanded(
-            child: AppButton(
-              label: context.loc.order_buy_again,
-              leadingIcon: Icons.refresh_rounded,
-              isLoading: action == OrderAction.reordering,
-              onTap: controller.buyAgain,
-            ),
+    return SDBottomActions(
+      actions: <Widget>[
+        if (order.canCancel)
+          SDButton(
+            label: context.loc.order_cancel,
+            onPressed: onCancel,
+            variant: SDButtonVariant.secondary,
+            busy: action == OrderAction.cancelling,
           ),
-        ],
-      ),
+        SDButton(
+          label: context.loc.order_buy_again,
+          onPressed: controller.buyAgain,
+          icon: Icons.refresh_rounded,
+          busy: action == OrderAction.reordering,
+        ),
+      ],
     );
   }
 }
