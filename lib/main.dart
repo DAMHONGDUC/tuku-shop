@@ -1,43 +1,30 @@
-import 'package:adaptive_theme/adaptive_theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/main_material_app.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:tuku_shop/src/features/settings/presentation/theme_mode_controller.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initialisation();
-  final savedThemeMode = await AdaptiveTheme.getThemeMode();
 
-  runApp(TukuShopApp(savedThemeMode: savedThemeMode));
-}
-
-class TukuShopApp extends StatelessWidget {
-  const TukuShopApp({super.key, this.savedThemeMode});
-  final AdaptiveThemeMode? savedThemeMode;
-
-  @override
-  Widget build(BuildContext context) {
-    return AdaptiveTheme(
-      light: AppTheme.buildLightTheme(),
-      dark: AppTheme.buildDarkTheme(),
-      initial: savedThemeMode ?? AdaptiveThemeMode.system,
-      builder: (theme, darkTheme) =>
-          MainMaterialApp(theme: theme, darkTheme: darkTheme),
-    );
-  }
+  runApp(const MainMaterialApp());
 }
 
 Future<void> initialisation() async {
   try {
-    // di
     Injector.config();
-
-    // bloc observer
-    Bloc.observer = SdBlocObserverV5();
+    Bloc.observer = AppBlocObserver();
+    // Before the first frame, so a dark app never flashes light.
+    await getIt<ThemeModeController>().load();
   } catch (e, stackTrace) {
-    SdLogV5.e('Initialization Error: $e', stackTrace);
+    SDLogger.error(
+      'Startup',
+      'initialisation failed',
+      error: e,
+      stackTrace: stackTrace,
+    );
   }
 }

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/di/injector.dart';
 
@@ -25,7 +25,7 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return BlocBuilder<WishlistController, WishlistState>(
       builder: (context, state) {
@@ -33,13 +33,15 @@ class _View extends StatelessWidget {
         final empty =
             state.status == WishlistStatus.loaded && state.products.isEmpty;
         return Scaffold(
-          backgroundColor: colors.pageDefault,
+          backgroundColor: colors.background,
           bottomNavigationBar: empty
-              ? BottomActionBar(
-                  child: AppButton(
-                    label: context.loc.common_start_shopping,
-                    onTap: () => context.go(HomeRoutes.home.fullPath),
-                  ),
+              ? SDBottomActions(
+                  actions: <Widget>[
+                    SDButton(
+                      label: context.loc.common_start_shopping,
+                      onPressed: () => context.go(HomeRoutes.home.fullPath),
+                    ),
+                  ],
                 )
               : null,
           appBar: AppTopBar(
@@ -49,29 +51,33 @@ class _View extends StatelessWidget {
                 ? context.loc.wishlist_title_count(state.products.length)
                 : context.loc.wishlist_title,
           ),
-          body: RefreshWrapper(
+          body: SDRefreshIndicator(
             onRefresh: controller.load,
             child: empty
-                ? FillCenterScrollView(
-                    child: EmptyState(
+                ? EmptyScrollView(
+                    empty: SDEmptyState(
+                      kind: SDEmptyKind.page,
                       icon: Icons.favorite_border,
                       title: context.loc.wishlist_empty_title,
-                      message: context.loc.wishlist_empty_message,
+                      body: context.loc.wishlist_empty_message,
                     ),
                   )
                 : ListView(
                     padding: EdgeInsets.fromLTRB(
-                      SdSpacingV5.s16,
-                      SdSpacingV5.s8,
-                      SdSpacingV5.s16,
-                      MediaQuery.paddingOf(context).bottom + SdSpacingV5.s24,
+                      SDDimension.gutter,
+                      SDSpacingConstant.h8,
+                      SDDimension.gutter,
+                      MediaQuery.paddingOf(context).bottom +
+                          SDSpacingConstant.h24,
                     ),
                     children: [
                       switch (state.status) {
                         WishlistStatus.loading => ProductGrid(
                           itemCount: 0,
                           trailingSkeletons: 4,
-                          itemBuilder: (_, _) => const SizedBox.shrink(),
+                          itemBuilder: (_, _) {
+                            return const SizedBox.shrink();
+                          },
                         ),
                         WishlistStatus.error => SectionError(
                           onRetry: controller.load,

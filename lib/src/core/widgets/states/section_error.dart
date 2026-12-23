@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v5/v5.dart';
-import 'package:tuku_shop/src/core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+import 'package:tuku_shop/src/core/l10n/l10n.dart';
 
-/// A failed section: what went wrong and a Retry, without blocking the rest
-/// of the screen.
+/// A failed section: what went wrong and a Retry, without blocking the rest of the screen.
 class SectionError extends StatelessWidget {
   const SectionError({super.key, required this.onRetry, this.message});
 
@@ -12,33 +11,14 @@ class SectionError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(SdSpacingV5.s16),
-      decoration: BoxDecoration(
-        color: colors.cardDefault,
-        borderRadius: BorderRadius.circular(UIConstants.cardRadius),
-      ),
-      child: Row(
-        children: [
-          SdIconV5(iconData: Icons.wifi_off_rounded, color: colors.sale),
-          SdHorizontalSpacingV5(),
-          Expanded(
-            child: Text(
-              message ?? context.loc.common_load_failed,
-              style: SdTextStyleV5.body14().wColor(colors.textDefault),
-            ),
-          ),
-          TextButton(
-            onPressed: onRetry,
-            child: Text(
-              context.loc.common_retry,
-              style: SdTextStyleV5.body14().wSemiBold().wColor(colors.primary),
-            ),
-          ),
-        ],
+    return SDBanner(
+      kind: SDBannerKind.warning,
+      message: message ?? context.loc.common_load_failed,
+      action: SDButton(
+        label: context.loc.common_retry,
+        size: SDButtonSize.small,
+        variant: SDButtonVariant.secondary,
+        onPressed: onRetry,
       ),
     );
   }
