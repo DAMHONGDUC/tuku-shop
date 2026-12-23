@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:system_design_v5/v5.dart';
+import 'package:system_design/system_design.dart';
 import 'package:tuku_shop/src/core/core.dart';
 import 'package:tuku_shop/src/features/product/domain/domain.dart';
 
@@ -18,7 +18,7 @@ class VariantSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return BlocBuilder<VariantSelectionController, VariantSelectionState>(
       builder: (context, state) {
@@ -31,20 +31,18 @@ class VariantSection extends StatelessWidget {
             Text.rich(
               TextSpan(
                 text: '${context.loc.pdp_color} · ',
-                style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
+                style: SDTextStyle.body(colors).copyWith(color: colors.muted),
                 children: [
                   TextSpan(
                     text: state.colorName ?? '',
-                    style: SdTextStyleV5.body14().wSemiBold().wColor(
-                      colors.textDefault,
-                    ),
+                    style: SDTextStyle.bodyStrong(colors),
                   ),
                 ],
               ),
             ),
-            SdVerticalSpacingV5(value: SdSpacingV5.s8),
+            SizedBox(height: SDSpacingConstant.h8),
             Wrap(
-              spacing: SdSpacingV5.s4,
+              spacing: SDSpacingConstant.w4,
               children: [
                 for (final color in product.productColors)
                   _Swatch(
@@ -55,36 +53,37 @@ class VariantSection extends StatelessWidget {
                   ),
               ],
             ),
-            SdVerticalSpacingV5(value: SdSpacingV5.s16),
+            SizedBox(height: SDSpacingConstant.h16),
             Row(
               children: [
                 Text(
                   product.secondOption == ProductOptionKind.model
                       ? context.loc.pdp_model
                       : context.loc.pdp_size,
-                  style: SdTextStyleV5.body14().wColor(colors.textSubTitle),
+                  style: SDTextStyle.body(colors).copyWith(color: colors.muted),
                 ),
                 const Spacer(),
                 if (stock != null && stock > 0 && stock <= 5)
                   Text(
                     context.loc.pdp_only_left(stock),
-                    style: SdTextStyleV5.body12().wSemiBold().wColor(
-                      colors.sale,
-                    ),
+                    style: SDTextStyle.captionStrong(colors)
+                        .copyWith(color: colors.danger),
                   ),
               ],
             ),
-            SdVerticalSpacingV5(value: SdSpacingV5.s8),
+            SizedBox(height: SDSpacingConstant.h8),
             Wrap(
-              spacing: SdSpacingV5.s8,
-              runSpacing: SdSpacingV5.s8,
+              spacing: SDSpacingConstant.w8,
+              runSpacing: SDSpacingConstant.h8,
               children: [
                 for (final size in product.productSizes)
-                  AppChip(
-                    label: size.name,
-                    selected: size.name == state.size,
+                  SDDimmed(
                     enabled: state.isSizeAvailable(size.name),
-                    onTap: () => controller.selectSize(size.name),
+                    child: SDChoiceChip(
+                      label: size.name,
+                      selected: size.name == state.size,
+                      onTap: () => controller.selectSize(size.name),
+                    ),
                   ),
               ],
             ),
@@ -110,7 +109,7 @@ class _Swatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorTheme;
+    final colors = context.palette;
 
     return Semantics(
       button: true,
@@ -120,19 +119,19 @@ class _Swatch extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox.square(
-          dimension: UIConstants.minTapTarget,
+          dimension: SDDimension.touchTarget,
           child: Center(
             child: AnimatedContainer(
               duration: UIConstants.navFast,
-              width: SdSpacingV5.s32,
-              height: SdSpacingV5.s32,
+              width: SDSpacingConstant.w32,
+              height: SDSpacingConstant.h32,
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: Border.all(color: colors.cardDefault, width: 3),
+                border: Border.all(color: colors.chip, width: 3),
                 boxShadow: [
                   BoxShadow(
-                    color: selected ? colors.primary : colors.borderDefault,
+                    color: selected ? colors.primary : colors.line,
                     spreadRadius: selected ? 2 : 1,
                   ),
                 ],
