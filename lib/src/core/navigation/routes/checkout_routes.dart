@@ -1,14 +1,14 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 /// Checkout and its success screen, pushed above the tabs.
 class CheckoutRoutes {
-  static const SdRouterV5 checkout = SdRouterV5(
+  static const AppRoute checkout = AppRoute(
     name: 'checkout',
     path: '/checkout',
     fullPath: '/checkout',
   );
 
-  static const SdRouterV5 orderSuccess = SdRouterV5(
+  static const AppRoute orderSuccess = AppRoute(
     name: 'order-success',
     path: '/order-success',
     fullPath: '/order-success',
