@@ -1,7 +1,7 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class SplashRoutes {
-  static const SdRouterV5 splash = SdRouterV5(
+  static const AppRoute splash = AppRoute(
     name: 'splash',
     path: '/splash',
     fullPath: '/splash',

@@ -1,7 +1,7 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 class NotificationsRoutes {
-  static const SdRouterV5 notifications = SdRouterV5(
+  static const AppRoute notifications = AppRoute(
     name: 'notifications',
     path: '/notifications',
     fullPath: '/notifications',

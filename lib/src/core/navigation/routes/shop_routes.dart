@@ -1,8 +1,8 @@
-import 'package:system_design_v5/v5.dart';
+import '../app_route.dart';
 
 /// A shop's page, above the tabs; any feature can open it by seller id.
 class ShopRoutes {
-  static const SdRouterV5 shop = SdRouterV5(
+  static const AppRoute shop = AppRoute(
     name: 'shop',
     path: '/shop',
     fullPath: '/shop',
